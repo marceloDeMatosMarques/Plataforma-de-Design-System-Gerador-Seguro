@@ -11,6 +11,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/). Este projeto
 ## [Unreleased]
 
 ### Fixed
+- **Campo `pages` do Projeto sem exemplo e nunca preenchido**: o admin mostrava uma caixa JSON vazia sem indicação do formato. Agora tem `help_text` com exemplo e, se deixado em branco, **herda automaticamente** de `project_type.default_pages` ao salvar (`ProjectAdmin.save_model`). Documentado também que o campo é hoje só informativo (nenhum service gera páginas de fato — ver [[ROADMAP]]).
 - **Bug real encontrado pelo usuário**: paleta de cores e fontes ficavam vazias ao clicar "Criar Design System" (apareciam corretamente na tela de análise, mas somiam na criação). Causa: reenvio do formulário com o HTML já preenchido fazia a view pular a releitura do arquivo/CSS. Corrigido: a view sempre relê o arquivo do disco quando há um caminho informado. Ver [[TROUBLESHOOTING#✅ Problema (RESOLVIDO): paleta/fontes somem ao clicar "Criar Design System"]].
 
 ### Added

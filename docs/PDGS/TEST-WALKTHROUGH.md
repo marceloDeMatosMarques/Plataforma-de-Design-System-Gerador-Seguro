@@ -56,14 +56,14 @@ Duas formas: importar de um template, ou cadastrar à mão. Teste a importação
 > [!tip] Atalho: já existe um "Demo DS" pronto
 > Se quiser pular a importação por agora, já há um **Demo DS** (com cores hex preenchidas) no banco — vá direto para o Nível 3 usando ele. Volte ao 2.1 quando quiser testar a importação de verdade.
 
-- [ ] **2.1 — Analisar um template.** Admin → **Design Systems** → botão **"Analisar Template"** (topo direito, **não** a caixa Pesquisar).
+- [x] **2.1 — Analisar um template.** Admin → **Design Systems** → botão **"Analisar Template"** (topo direito, **não** a caixa Pesquisar).
   Clique em **"📁 Procurar arquivo…"**, navegue até a pasta do template e clique no `index.html` (ex.: o do Jyotish, Fervor ou Palun). O caminho volta preenchido. Clique **Analisar**.
   ✅ Esperado: seção "Resultado da análise" com **fontes reais**, **paleta de cores** (amostras coloridas), espaçamentos e componentes. Ex. do Jyotish: roxo `#75429c` + laranja `#ee8722` + Roboto.
 
-- [ ] **2.2 — Criar o Design System.** Dê um nome (ex.: "Jyotish DS") e clique **Criar Design System**.
+- [x] **2.2 — Criar o Design System.** Dê um nome (ex.: "Jyotish DS") e clique **Criar Design System**.
   ✅ Esperado: redireciona para a edição do DS, já com a **paleta e as fontes preenchidas**. Ajuste os tons se quiser.
 
-- [ ] **2.3 — Conferir o preview de cores.** Na lista de Design Systems, o "Preview de cores" mostra os quadradinhos coloridos do DS.
+- [x] **2.3 — Conferir o preview de cores.** Na lista de Design Systems, o "Preview de cores" mostra os quadradinhos coloridos do DS.
 
 > [!note] E se as cores vierem vazias?
 > Só acontece se você **colar o HTML** em vez de apontar o **arquivo** — sem o caminho, o sistema não acha os CSS ligados. Use o botão "Procurar arquivo". Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
@@ -75,9 +75,14 @@ Duas formas: importar de um template, ou cadastrar à mão. Teste a importação
 - [ ] **3.1 — Criar um Projeto.** Admin → **Projects → Projetos → Adicionar**.
   - Nome: "Teste Palun"
   - Tipo de projeto: **Landing Page**
-  - Design System: o "Palun DS" do nível anterior
+  - Design System: o DS do nível anterior
   - Stack: **Next.js + React**
+  - **Pages: deixe em branco** — herda automaticamente do Tipo de Projeto ao salvar.
   Salve.
+  ✅ Esperado: ao reabrir o projeto, o campo `pages` já vem preenchido (ex.: `["Home", "About", "Pricing", "Contact"]`), sem você ter digitado nada.
+
+> [!note] `pages` é só informativo por enquanto
+> Esse campo não gera páginas de verdade ainda — só os componentes (`required_components`) são gerados/exportados. Ver [[ROADMAP]].
 
 - [ ] **3.2 — Gerar.** Na tela do projeto (ou na lista), clique **Gerar**.
   ✅ Esperado: mensagem "5 componente(s) gerado(s). Todos aderentes ao DS: sim". Status muda para **Pronto**.

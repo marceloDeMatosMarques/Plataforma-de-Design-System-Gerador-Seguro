@@ -105,6 +105,13 @@ class ProjectAdmin(admin.ModelAdmin):
         ("Metadados", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
     )
 
+    def save_model(self, request, obj, form, change):
+        # Se o usuário não preencheu 'pages', herda de default_pages do Tipo de
+        # Projeto escolhido — evita a caixa JSON vazia sem exemplo nenhum.
+        if not obj.pages and obj.project_type_id:
+            obj.pages = obj.project_type.default_pages or []
+        super().save_model(request, obj, form, change)
+
     # --- URLs customizadas -------------------------------------------------- #
     def get_urls(self):
         urls = super().get_urls()

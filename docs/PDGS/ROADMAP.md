@@ -11,6 +11,8 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 
 ## 🔴 Prioridade alta (destrava risco real)
 
+- [ ] **Gerar templates de página, não só componentes** — hoje `Project.pages` (herdado de `ProjectType.default_pages`) é **só informativo**: nenhum service lê esse campo para gerar arquivos de página (`src/app/<pagina>/page.tsx`). O `AgentManager`/`ProjectExporter` só geram/exportam os `required_components`. Achado ao investigar por que o campo `pages` aparecia vazio sem exemplo no admin.
+
 - [x] ~~**Corrigir a raiz do repositório git**~~ — ✅ FEITO. `git init -b main` + commit inicial na pasta do projeto. Ver [[TROUBLESHOOTING#✅ Git raiz errada (RESOLVIDO)]]. (Nota: o `.git` da home ainda existe — não mexer sem certeza.)
 - [ ] **Apertar o `DSValidator` para espaçamentos nomeados** — hoje `p-4` (Tailwind padrão) passa mesmo quando o Design System só define tokens nomeados (`p-md`). Ver [[COMPONENTS#DSValidator]].
 

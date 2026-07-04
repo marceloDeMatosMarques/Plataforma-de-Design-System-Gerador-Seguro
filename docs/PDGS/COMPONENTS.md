@@ -54,7 +54,10 @@ Ver também: [[ARCHITECTURE]] · [[API]]
 `projects/models.py`
 
 - **ProjectType**: `required_components` (JSON) e `default_pages` (JSON) — o "molde" de um tipo de projeto (ex.: Landing Page exige Button, Card, Hero, Features, Footer).
-- **Project**: liga um `ProjectType` + um `DesignSystem` + `tech_stack`. `status`: `draft → generating → ready → exported`.
+- **Project**: liga um `ProjectType` + um `DesignSystem` + `tech_stack`. `status`: `draft → generating → ready → exported`. Campo `pages` (lista de nomes, ex.: `["Home", "About"]`) — se deixado vazio, **herda automaticamente** de `project_type.default_pages` ao salvar (`ProjectAdmin.save_model`).
+
+> [!warning] `pages` é só informativo hoje
+> Nenhum service lê `Project.pages` para gerar arquivos de página de fato — só os `required_components` do `ProjectType` são gerados/exportados. Ver [[ROADMAP]].
 - **ProjectComponent**: componente gerado **para aquele projeto específico** (não polui o `DesignSystem` compartilhado — decisão de design para evitar conflito de `unique_together` quando dois projetos pedem "Button"). Guarda `code`, `validation` (resultado do `DSValidator`), `is_customized`.
 - **ProjectExport**: log de cada exportação (`tech_stack`, `export_path`, `succeeded`).
 

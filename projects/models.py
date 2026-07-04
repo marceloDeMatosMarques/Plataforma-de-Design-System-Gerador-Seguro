@@ -50,7 +50,17 @@ class Project(models.Model):
     design_system = models.ForeignKey(DesignSystem, on_delete=models.PROTECT, related_name="projects")
     tech_stack = models.CharField(max_length=50, choices=TECH_STACKS)
 
-    pages = models.JSONField(default=list, blank=True, help_text="Páginas do projeto")
+    pages = models.JSONField(
+        default=list,
+        blank=True,
+        help_text=(
+            'Lista simples de nomes de página, ex.: ["Home", "About", "Contact"]. '
+            "Se deixar em branco, herda automaticamente de default_pages do Tipo de "
+            "Projeto ao salvar. Hoje é só informativo — a geração de componentes usa "
+            "required_components do Tipo de Projeto; a geração de páginas ainda não "
+            "está implementada (ver ROADMAP)."
+        ),
+    )
 
     status = models.CharField(max_length=20, choices=STATUS, default="draft")
     export_path = models.CharField(max_length=500, blank=True)
