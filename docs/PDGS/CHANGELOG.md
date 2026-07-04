@@ -13,6 +13,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/). Este projeto
 ### Added
 - Documentação completa do projeto em Obsidian Flavored Markdown (`docs/PDGS/`).
 - **Tela "Analisar Template"** no admin (Design Systems → botão "Analisar Template"): cola HTML ou aponta um arquivo `.html`, extrai fontes/espaçamentos/componentes e cria um `DesignSystem`.
+- **Navegador de arquivos** na tela de análise (botão "📁 Procurar arquivo…"): navega na máquina local e escolhe o `.html` sem digitar o caminho.
+- **Extração de cores/fontes do CSS**: ao informar o caminho do arquivo, o `TemplateAnalyzer` lê os CSS ligados (ignorando CSS de biblioteca), filtra fontes de ícone e monta uma paleta primary/secondary/neutral por frequência. Faz templates Bootstrap virarem um Design System com cores reais.
 - **Painel "Situação atual"** na Configuração de IA: mostra quais provedores têm chave (com prévia mascarada `AIza…1234`), qual seria usado agora, e um aviso claro quando o modo de teste está ligado.
 - Botão **"↻ Recarregar chaves do .env"** na Configuração de IA (`AISettings.reload_from_env()`).
 

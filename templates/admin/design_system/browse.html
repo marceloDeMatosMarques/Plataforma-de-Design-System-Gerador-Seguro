@@ -1,0 +1,48 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Início</a>
+    &rsaquo; <a href="{% url 'admin:design_system_designsystem_changelist' %}">Design Systems</a>
+    &rsaquo; <a href="{% url 'admin:designsystem_analyze' %}">Analisar Template</a>
+    &rsaquo; Procurar arquivo
+  </div>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:820px">
+
+  <p>
+    {% for nome, caminho in atalhos %}
+      <a class="button" href="?dir={{ caminho|urlencode }}">{{ nome }}</a>
+    {% endfor %}
+  </p>
+
+  <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;margin:10px 0">
+    <b>Pasta atual:</b> <code>{{ current }}</code>
+  </div>
+
+  {% if error %}
+    <p style="color:#991b1b">Não consegui abrir esta pasta: {{ error }}</p>
+  {% endif %}
+
+  <ul style="list-style:none;padding:0;line-height:1.9">
+    <li>📂 <a href="?dir={{ parent|urlencode }}"><b>.. (subir um nível)</b></a></li>
+    {% for nome, caminho in dirs %}
+      <li>📁 <a href="?dir={{ caminho|urlencode }}">{{ nome }}</a></li>
+    {% endfor %}
+    {% for nome, caminho in files %}
+      <li>📄 <a href="{% url 'admin:designsystem_analyze' %}?path={{ caminho|urlencode }}"
+                style="color:#166534;font-weight:600">{{ nome }}</a>
+          <span style="color:#888;font-size:12px">← clique para analisar este</span></li>
+    {% endfor %}
+    {% if not dirs and not files %}
+      <li><i>Nenhuma subpasta e nenhum arquivo .html aqui.</i></li>
+    {% endif %}
+  </ul>
+
+  <p style="color:#777;font-size:12px;margin-top:16px">
+    Só aparecem arquivos <code>.html</code>/<code>.htm</code>. Clique num arquivo para voltar à
+    tela de análise com o caminho já preenchido.
+  </p>
+</div>
+{% endblock %}

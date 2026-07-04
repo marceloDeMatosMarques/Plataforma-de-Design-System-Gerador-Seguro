@@ -17,8 +17,8 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 ## 🟡 Prioridade média
 
 - [ ] **Testes automatizados** (`pytest-django`) — usar os casos já documentados em [[TESTING]] como roteiro inicial.
-- [x] ~~**Tela de "Analisar Template"** no admin~~ — ✅ FEITO. Admin → Design Systems → botão "Analisar Template". Cola HTML ou aponta um arquivo, extrai fontes/espaçamentos/componentes e cria o `DesignSystem`. Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
-  - Melhoria pendente: **extrair cores hex** de templates Bootstrap (hoje só extrai nomes de classe; cores ficam para preencher à mão).
+- [x] ~~**Tela de "Analisar Template"** no admin~~ — ✅ FEITO. Admin → Design Systems → botão "Analisar Template". Aponta um arquivo (com **navegador de arquivos** embutido) ou cola HTML; extrai fontes/espaçamentos/componentes e cria o `DesignSystem`. Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
+- [x] ~~**Extrair cores hex de templates Bootstrap**~~ — ✅ FEITO. Ao informar o caminho do arquivo, o analisador lê os **CSS ligados** (ignora CSS de biblioteca), extrai fontes reais (filtra fontes de ícone) e monta uma paleta primary/secondary/neutral por frequência de uso. Testado no Jyotish (roxo #75429c, laranja #ee8722, Roboto).
 - [ ] **Exportador para Python/Flask** — hoje só `export_nextjs()` é completo; o fallback genérico (`export_generic()`) só grava tokens + código bruto, sem estrutura de app Flask de verdade.
 - [ ] **Auditoria de acessibilidade** no `DSValidator` — o prompt já pede ARIA/estados, mas nada verifica isso no código gerado (só tokens de design são auditados hoje).
 

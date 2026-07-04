@@ -11,11 +11,10 @@
 <div style="max-width:900px">
 
   <div style="background:#e0f2fe;color:#075985;padding:12px 16px;border-radius:8px;margin-bottom:16px">
-    <b>O que esta tela faz:</b> você cola o HTML de um template (ou informa o caminho de um
-    arquivo <code>.html</code>) e o sistema extrai fontes, escala de espaçamentos e a lista de
-    componentes encontrados. Funciona melhor com templates <b>Tailwind</b>. Para templates
-    <b>Bootstrap</b> (ex.: Fervor, Palun) ele identifica os componentes e fontes, mas as
-    <b>cores precisam ser preenchidas à mão depois</b> (a análise lê nomes de classe, não valores hex).
+    <b>O que esta tela faz:</b> informe o caminho de um arquivo <code>.html</code> (ou cole o HTML)
+    e o sistema extrai fontes, espaçamentos, cores e a lista de componentes. Quando você informa o
+    <b>caminho de um arquivo</b>, ele também lê os <b>arquivos CSS ligados</b> — é assim que
+    conseguimos a paleta de cores real de templates <b>Bootstrap</b> (como Jyotish, Fervor, Palun).
   </div>
 
   <form method="post">
@@ -24,13 +23,16 @@
     <fieldset class="module aligned">
       <h2>1. Fonte do template</h2>
       <div class="form-row">
-        <label for="path">Caminho de um arquivo .html (opcional):</label>
-        <input type="text" name="path" id="path" value="{{ path_input }}" style="width:100%"
+        <label for="path">Caminho de um arquivo .html:</label>
+        <input type="text" name="path" id="path" value="{{ path_input }}" style="width:80%"
                placeholder="C:\Users\...\index.html">
+        <a class="button" href="{% url 'admin:designsystem_browse' %}" style="margin-left:6px">📁 Procurar arquivo…</a>
+        <p class="help">Recomendado para templates Bootstrap (lê o CSS junto). O botão "Procurar" abre
+          um navegador de arquivos da sua máquina.</p>
       </div>
       <div class="form-row">
-        <label for="html">…ou cole o HTML aqui:</label>
-        <textarea name="html" id="html" rows="10" style="width:100%;font-family:monospace">{{ html_input }}</textarea>
+        <label for="html">…ou cole o HTML aqui (sem CSS — extração limitada):</label>
+        <textarea name="html" id="html" rows="8" style="width:100%;font-family:monospace">{{ html_input }}</textarea>
       </div>
     </fieldset>
 
@@ -46,12 +48,30 @@
           {% for f in analysis.typography.families %}<code>{{ f }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
         </p>
 
-        <p><b>Escala de espaçamentos:</b>
-          {% for k, v in analysis.spacing.items %}<code>{{ k }}={{ v }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
+        <p><b>Paleta extraída do CSS:</b></p>
+        {% if analysis.palette %}
+          <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px">
+            {% for fam, tons in analysis.palette.items %}
+              {% for tom, hex in tons.items %}
+                <div style="text-align:center">
+                  <div style="width:56px;height:56px;border-radius:8px;border:1px solid #ccc;background:{{ hex }}"></div>
+                  <div style="font-size:12px"><b>{{ fam }}</b><br>{{ hex }}</div>
+                </div>
+              {% endfor %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <p><i>Nenhuma (não foi possível ler CSS — informe o caminho do arquivo, não cole só o HTML).</i></p>
+        {% endif %}
+
+        <p><b>Cores mais usadas no CSS:</b>
+          {% for hex in analysis.found_colors %}
+            <span title="{{ hex }}" style="display:inline-block;width:20px;height:20px;border-radius:4px;border:1px solid #ccc;background:{{ hex }};vertical-align:middle"></span>
+          {% empty %}<i>nenhuma</i>{% endfor %}
         </p>
 
-        <p><b>Cores (nomes de classe agrupados):</b>
-          {% for fam, classes in analysis.colors.items %}<code>{{ fam }}</code> {% empty %}<i>nenhuma (provável Bootstrap)</i>{% endfor %}
+        <p><b>Escala de espaçamentos:</b>
+          {% for k, v in analysis.spacing.items %}<code>{{ k }}={{ v }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
         </p>
 
         <p><b>Componentes identificados:</b></p>
@@ -71,8 +91,8 @@
           <label for="ds_name">Nome do Design System:</label>
           <input type="text" name="ds_name" id="ds_name" value="Design System importado" style="width:100%">
         </div>
-        <p style="color:#666">Cria o Design System com as fontes/espaçamentos acima e um registro de
-          Componente para cada item identificado. As cores ficam vazias para você preencher (hex).</p>
+        <p style="color:#666">Cria o Design System com as fontes, espaçamentos e a paleta acima, mais um
+          registro de Componente para cada item identificado. Você pode ajustar os tons depois.</p>
         <div class="submit-row">
           <button type="submit" name="action" value="create" class="default"
                   style="background:#166534;color:#fff">

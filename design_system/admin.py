@@ -43,16 +43,21 @@ class DesignSystemAdmin(admin.ModelAdmin):
         custom = [
             path("analyze/", self.admin_site.admin_view(self.analyze_view),
                  name="designsystem_analyze"),
+            path("analyze/browse/", self.admin_site.admin_view(self.browse_view),
+                 name="designsystem_browse"),
         ]
         return custom + urls
 
     def analyze_view(self, request):
+        import os
+
         context = {
             **self.admin_site.each_context(request),
             "title": "Analisar Template",
             "opts": self.model._meta,
+            # GET pode trazer ?path= (vindo do navegador de arquivos) para pré-preencher.
             "html_input": "",
-            "path_input": "",
+            "path_input": request.GET.get("path", "").strip(),
             "analysis": None,
         }
 
@@ -60,12 +65,14 @@ class DesignSystemAdmin(admin.ModelAdmin):
             html = request.POST.get("html", "")
             path_input = request.POST.get("path", "").strip()
             context["path_input"] = path_input
+            base_path = None
 
             # Se veio um caminho de arquivo e o textarea está vazio, lê o arquivo.
             if path_input and not html.strip():
                 try:
                     with open(path_input, "r", encoding="utf-8", errors="ignore") as f:
                         html = f.read()
+                    base_path = os.path.dirname(path_input)  # p/ ler os CSS ligados
                 except OSError as exc:
                     messages.error(request, f"Não consegui abrir o arquivo: {exc}")
                     html = ""
@@ -73,7 +80,7 @@ class DesignSystemAdmin(admin.ModelAdmin):
             context["html_input"] = html
 
             if html.strip():
-                analysis = TemplateAnalyzer(html).generate_design_system()
+                analysis = TemplateAnalyzer(html, base_path=base_path).generate_design_system()
                 context["analysis"] = analysis
 
                 if request.POST.get("action") == "create":
@@ -86,9 +93,8 @@ class DesignSystemAdmin(admin.ModelAdmin):
                             "sizes": {},
                         },
                         spacing=analysis["spacing"],
-                        # Cores ficam vazias: a análise extrai apenas nomes de classe,
-                        # não valores hex. Preencha a paleta manualmente depois.
-                        color_palette={},
+                        # Paleta extraída do CSS (pode ajustar depois).
+                        color_palette=analysis["palette"],
                         market_references=[path_input] if path_input else [],
                     )
                     for comp in analysis["components"]:
@@ -96,16 +102,56 @@ class DesignSystemAdmin(admin.ModelAdmin):
                             design_system=ds, name=comp["name"],
                             defaults={"atomic_level": comp.get("level", "atom")},
                         )
+                    n_cores = len(analysis["palette"])
                     messages.success(
                         request,
                         f"Design System '{ds.name}' criado com {len(analysis['components'])} "
-                        "componente(s) identificado(s). Agora preencha a paleta de cores (hex).",
+                        f"componente(s) e {n_cores} cor(es) extraída(s) do CSS. "
+                        "Confira a paleta e ajuste os tons se quiser.",
                     )
                     return redirect(reverse("admin:design_system_designsystem_change", args=[ds.pk]))
             else:
                 messages.warning(request, "Cole um HTML ou informe um caminho de arquivo válido.")
 
         return render(request, "admin/design_system/analyze.html", context)
+
+    def browse_view(self, request):
+        """Navegador de arquivos no servidor (a máquina local) para achar um .html."""
+        import os
+
+        start = request.GET.get("dir", "").strip()
+        current = os.path.normpath(start) if start else os.path.expanduser("~")
+
+        dirs, files, error = [], [], None
+        try:
+            with os.scandir(current) as it:
+                for entry in it:
+                    try:
+                        if entry.is_dir():
+                            dirs.append((entry.name, os.path.join(current, entry.name)))
+                        elif entry.is_file() and entry.name.lower().endswith((".html", ".htm")):
+                            files.append((entry.name, os.path.join(current, entry.name)))
+                    except OSError:
+                        continue
+        except OSError as exc:
+            error = str(exc)
+
+        atalhos = [
+            ("🏠 Início", os.path.expanduser("~")),
+            ("📄 Documentos", os.path.join(os.path.expanduser("~"), "Documents")),
+        ]
+        context = {
+            **self.admin_site.each_context(request),
+            "title": "Procurar arquivo HTML",
+            "opts": self.model._meta,
+            "current": current,
+            "parent": os.path.dirname(current),
+            "dirs": sorted(dirs, key=lambda x: x[0].lower()),
+            "files": sorted(files, key=lambda x: x[0].lower()),
+            "atalhos": atalhos,
+            "error": error,
+        }
+        return render(request, "admin/design_system/browse.html", context)
 
     @staticmethod
     def _unique_name(base: str) -> str:

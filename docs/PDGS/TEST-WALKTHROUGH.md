@@ -57,25 +57,16 @@ Duas formas: importar de um template, ou cadastrar à mão. Teste a importação
 > Se quiser pular a importação por agora, já há um **Demo DS** (com cores hex preenchidas) no banco — vá direto para o Nível 3 usando ele. Volte ao 2.1 quando quiser testar a importação de verdade.
 
 - [ ] **2.1 — Analisar um template.** Admin → **Design Systems** → botão **"Analisar Template"** (topo direito, **não** a caixa Pesquisar).
-  No campo de caminho, cole (ajuste ao seu caminho real):
-  ```
-  C:\Users\Marcelo\Documents\Astro-sistemas\themas\palun-personal-portfolio-html-template-2023-11-27-05-16-17-utc\palun\index.html
-  ```
-  Clique **Analisar**.
-  ✅ Esperado: seção "Resultado da análise" com fontes, espaçamentos e componentes encontrados.
+  Clique em **"📁 Procurar arquivo…"**, navegue até a pasta do template e clique no `index.html` (ex.: o do Jyotish, Fervor ou Palun). O caminho volta preenchido. Clique **Analisar**.
+  ✅ Esperado: seção "Resultado da análise" com **fontes reais**, **paleta de cores** (amostras coloridas), espaçamentos e componentes. Ex. do Jyotish: roxo `#75429c` + laranja `#ee8722` + Roboto.
 
-- [ ] **2.2 — Criar o Design System.** Dê um nome (ex.: "Palun DS") e clique **Criar Design System**.
-  ✅ Esperado: redireciona para a edição do DS recém-criado, com mensagem de sucesso.
+- [ ] **2.2 — Criar o Design System.** Dê um nome (ex.: "Jyotish DS") e clique **Criar Design System**.
+  ✅ Esperado: redireciona para a edição do DS, já com a **paleta e as fontes preenchidas**. Ajuste os tons se quiser.
 
-- [ ] **2.3 — Preencher a paleta de cores.** No DS criado, edite o campo `color_palette` (JSON). Ex.:
-  ```json
-  {"primary": {"500": "#6c5ce7"}, "secondary": {"500": "#00b894"}, "neutral": {"600": "#636e72"}}
-  ```
-  Salve.
-  ✅ Esperado: na lista de Design Systems, o "Preview de cores" mostra os quadradinhos coloridos.
+- [ ] **2.3 — Conferir o preview de cores.** Na lista de Design Systems, o "Preview de cores" mostra os quadradinhos coloridos do DS.
 
-> [!warning] Por que preencher cores à mão?
-> Palun/Fervor são Bootstrap — a análise identifica componentes e fontes, mas não extrai valores hex. Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
+> [!note] E se as cores vierem vazias?
+> Só acontece se você **colar o HTML** em vez de apontar o **arquivo** — sem o caminho, o sistema não acha os CSS ligados. Use o botão "Procurar arquivo". Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
 
 ---
 

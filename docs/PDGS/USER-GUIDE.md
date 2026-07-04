@@ -58,17 +58,16 @@ Admin → **Design Systems** → botão **"Analisar Template"** (no topo direito
 > O botão **Pesquisar** do admin **não importa template** — ele só filtra registros já cadastrados pelo nome (é a busca padrão do Django). Para entrar com um template de verdade, use a tela **Analisar Template**.
 
 Na tela, você:
-1. Informa o **caminho de um arquivo `.html`** (ex.: `C:\...\index.html`) **ou** cola o HTML direto.
-2. Clica **Analisar** — o sistema mostra as fontes, a escala de espaçamentos e a lista de componentes encontrados.
-3. (Opcional) Clica **Criar Design System** — cria um Design System já com essas fontes/espaçamentos e um registro de componente para cada item identificado.
+1. Informa o **caminho de um arquivo `.html`** — use o botão **"📁 Procurar arquivo…"** para navegar na sua máquina e escolher o arquivo (não precisa digitar o caminho). Ou cole o HTML direto.
+2. Clica **Analisar** — o sistema mostra as fontes, a paleta de cores (com amostras visuais), os espaçamentos e a lista de componentes.
+3. (Opcional) Clica **Criar Design System** — cria um Design System já com fontes, **paleta de cores** e componentes.
 
-> [!warning] Tailwind vs Bootstrap
-> A análise funciona **melhor com templates Tailwind**. Para templates **Bootstrap** (como os seus **Fervor** e **Palun**), ela identifica componentes e fontes, mas **as cores precisam ser preenchidas à mão** depois (a análise lê nomes de classe, não valores hex). Analise uma **página completa** (ex.: `index.html`) em vez de uma página de um só componente (`button.html`) para extrair mais coisa.
+> [!tip] Informe o CAMINHO do arquivo (não cole só o HTML)
+> Quando você informa o caminho de um arquivo, o sistema **lê também os arquivos CSS ligados** — é lá que templates Bootstrap guardam as cores e fontes da marca. Assim a paleta vem preenchida automaticamente (testado no Jyotish: extraiu o roxo `#75429c`, o laranja `#ee8722` e a fonte Roboto). Se você **colar só o HTML**, sem CSS, a extração de cores fica limitada.
 
-> [!example] Seus 3 templates de exemplo
-> - **Fervor** (`Main Files/HTML/index.html`) → Bootstrap → importa componentes/fontes, preencha cores manualmente.
-> - **Palun** (`palun/index.html`) → Bootstrap → idem.
-> - **Dashforge** (`main-files/`) → Next.js + Tailwind → é código-fonte de projeto, não um `.html` único; a análise se aplica melhor a arquivos `.html`/JSX individuais.
+> [!example] Seus templates de exemplo
+> - **Jyotish / Fervor / Palun** (Bootstrap) → aponte o `index.html` (página completa) → extrai componentes, fontes **e cores** do CSS. Ajuste os tons depois se quiser.
+> - **Dashforge** (Next.js + Tailwind) → é código-fonte de projeto, não um `.html` único; a análise se aplica melhor a arquivos `.html` individuais.
 
 ### 3. Criar um Projeto
 
