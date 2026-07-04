@@ -18,24 +18,24 @@ Ver também: [[TESTING]] · [[USER-GUIDE]] · [[TROUBLESHOOTING]]
 
 Se isto não passar, nada mais funciona.
 
-- [ ] **0.1 — O servidor sobe.**
+- [x] **0.1 — O servidor sobe.**
   ```powershell
   .\venv\Scripts\Activate.ps1
   python manage.py runserver
   ```
   ✅ Esperado: `Starting development server at http://127.0.0.1:8000/` sem tracebacks.
 
-- [ ] **0.2 — Login no admin.** Abra `http://127.0.0.1:8000/admin` e entre com sua conta `marcelo`.
+- [x] **0.2 — Login no admin.** Abra `http://127.0.0.1:8000/admin` e entre com sua conta `marcelo`.
   ✅ Esperado: página inicial do admin com as seções **Core, Design system, Agents, Projects**.
 
 ---
 
 ## 🔵 Nível 1 — Configuração de IA
 
-- [ ] **1.1 — Ver o painel de situação.** Admin → **Core → Configuração de IA**.
+- [x] **1.1 — Ver o painel de situação.** Admin → **Core → Configuração de IA**.
   ✅ Esperado: no topo, o painel **"Situação atual"** mostrando um aviso amarelo ("MODO TESTE LIGADO") e a tabela de provedores com prévia mascarada das chaves.
 
-- [ ] **1.2 — Confirmar o modo de teste.** Deixe **"Modo de teste (mock)" LIGADO** por enquanto (todos os próximos testes rodam de graça, sem IA real).
+- [x] **1.2 — Confirmar o modo de teste.** Deixe **"Modo de teste (mock)" LIGADO** por enquanto (todos os próximos testes rodam de graça, sem IA real).
 
 > [!note] Só desligue o mock depois
 > Deixe a IA real para o Nível 5. Todo o fluxo (importar → gerar → exportar) funciona no mock.
@@ -46,7 +46,17 @@ Se isto não passar, nada mais funciona.
 
 Duas formas: importar de um template, ou cadastrar à mão. Teste a importação (é a novidade):
 
-- [ ] **2.1 — Analisar um template.** Admin → **Design Systems** → botão **"Analisar Template"** (topo direito).
+> [!danger] NÃO use a caixa "Pesquisar" para importar
+> A caixa **Pesquisar** (com a lupa) só **filtra** a lista pelo nome — colar um caminho ali não importa nada (e não apaga nada). O que importa é o **botão "ANALISAR TEMPLATE"**, no **topo direito**, ao lado de "Adicionar". São coisas diferentes na mesma tela:
+> ```
+> [ ANALISAR TEMPLATE ]  [ ADICIONAR + ]   ← botões (topo direito) — use este
+> 🔍 [____________] [Pesquisar]            ← caixa de busca (só filtra)
+> ```
+
+> [!tip] Atalho: já existe um "Demo DS" pronto
+> Se quiser pular a importação por agora, já há um **Demo DS** (com cores hex preenchidas) no banco — vá direto para o Nível 3 usando ele. Volte ao 2.1 quando quiser testar a importação de verdade.
+
+- [ ] **2.1 — Analisar um template.** Admin → **Design Systems** → botão **"Analisar Template"** (topo direito, **não** a caixa Pesquisar).
   No campo de caminho, cole (ajuste ao seu caminho real):
   ```
   C:\Users\Marcelo\Documents\Astro-sistemas\themas\palun-personal-portfolio-html-template-2023-11-27-05-16-17-utc\palun\index.html
