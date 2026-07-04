@@ -6,6 +6,9 @@ tags: [testing, pdgs]
 
 Ver também: [[DEVELOPER-GUIDE]] · [[TROUBLESHOOTING]]
 
+> [!tip] Quer testar o sistema agora, na prática?
+> Siga o [[TEST-WALKTHROUGH]] — roteiro guiado passo a passo, do "servidor sobe" até "IA real", com o que esperar em cada passo.
+
 > [!warning] Não há suíte de testes automatizada ainda
 > Nenhum arquivo `tests.py`/`test_*.py` existe no projeto. Toda a verificação até agora foi feita **manualmente**, via scripts pontuais no shell do Django e via `django.test.Client` para dirigir o admin. Esta página documenta esse histórico de verificação e a recomendação para automatizá-lo.
 

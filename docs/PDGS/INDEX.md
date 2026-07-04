@@ -34,6 +34,7 @@ tags: [hub, pdgs]
 
 ### Para usar
 - [[USER-GUIDE]] — guia de quem opera o admin do PDGS
+- [[TEST-WALKTHROUGH]] — ✅ roteiro de teste guiado, passo a passo (comece por aqui para validar o sistema)
 
 ### Para desenvolver
 - [[DEVELOPER-GUIDE]] — setup, convenções, git workflow
