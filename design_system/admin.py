@@ -67,17 +67,23 @@ class DesignSystemAdmin(admin.ModelAdmin):
             context["path_input"] = path_input
             base_path = None
 
-            # Se veio um caminho de arquivo e o textarea está vazio, lê o arquivo.
-            if path_input and not html.strip():
+            # Se há um caminho de arquivo, SEMPRE relemos do disco (garante que o
+            # base_path para achar os CSS ligados seja setado mesmo quando o
+            # formulário é reenviado — ex.: ao clicar "Criar Design System" depois
+            # de já ter analisado — e evita reprocessar um HTML desatualizado).
+            if path_input:
+                base_path = os.path.dirname(path_input)
                 try:
                     with open(path_input, "r", encoding="utf-8", errors="ignore") as f:
                         html = f.read()
-                    base_path = os.path.dirname(path_input)  # p/ ler os CSS ligados
                 except OSError as exc:
                     messages.error(request, f"Não consegui abrir o arquivo: {exc}")
                     html = ""
-
-            context["html_input"] = html
+                # Não ecoa o HTML inteiro de volta no textarea (pode ter dezenas de
+                # KB) — o campo de colar HTML fica reservado para quem não usa caminho.
+                context["html_input"] = ""
+            else:
+                context["html_input"] = html
 
             if html.strip():
                 analysis = TemplateAnalyzer(html, base_path=base_path).generate_design_system()

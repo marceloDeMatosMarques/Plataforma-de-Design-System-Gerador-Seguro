@@ -10,6 +10,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/). Este projeto
 
 ## [Unreleased]
 
+### Fixed
+- **Bug real encontrado pelo usuário**: paleta de cores e fontes ficavam vazias ao clicar "Criar Design System" (apareciam corretamente na tela de análise, mas somiam na criação). Causa: reenvio do formulário com o HTML já preenchido fazia a view pular a releitura do arquivo/CSS. Corrigido: a view sempre relê o arquivo do disco quando há um caminho informado. Ver [[TROUBLESHOOTING#✅ Problema (RESOLVIDO): paleta/fontes somem ao clicar "Criar Design System"]].
+
 ### Added
 - Documentação completa do projeto em Obsidian Flavored Markdown (`docs/PDGS/`).
 - **Tela "Analisar Template"** no admin (Design Systems → botão "Analisar Template"): cola HTML ou aponta um arquivo `.html`, extrai fontes/espaçamentos/componentes e cria um `DesignSystem`.

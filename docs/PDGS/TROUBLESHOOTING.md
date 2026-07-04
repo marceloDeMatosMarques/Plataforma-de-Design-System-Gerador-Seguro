@@ -98,6 +98,16 @@ pip install -r requirements.txt
 2. Instalar o [Build Tools para Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (carga de trabalho "Desenvolvimento para desktop com C++", ~6 GB).
 3. Usar uma versão do Python um pouco mais antiga (ex.: 3.12), que costuma ter cobertura de wheels mais madura.
 
+## ✅ Problema (RESOLVIDO): paleta/fontes somem ao clicar "Criar Design System"
+
+**Sintomas:** na tela **Analisar Template**, a análise mostrava a paleta de cores e as fontes corretamente. Mas ao clicar **"Criar Design System"**, o registro criado vinha com `color_palette={}`, `typography` vazio e `spacing={}` — o Preview de Cores não aparecia na lista.
+
+**Causa:** a tela reaproveitava um único `<form>` para os dois passos (Analisar → Criar). Depois de analisar, o campo de HTML colado era preenchido com o conteúdo inteiro do arquivo (para "lembrar" o que foi analisado). Ao clicar em "Criar Design System", o formulário era reenviado com **esse HTML já preenchido** — e a view só relia o arquivo do disco (e calculava o `base_path` necessário para achar os CSS) quando o campo de HTML estava **vazio**. Na segunda submissão ele não estava mais vazio, então o `base_path` ficava `None`, os CSS não eram lidos de novo, e a paleta/fontes extraídas do CSS se perdiam.
+
+**Solução:** a view agora **sempre relê o arquivo do disco** quando um caminho é informado (em vez de só quando o campo de HTML está vazio), e não ecoa mais o HTML inteiro de volta no textarea (evita o problema e também deixa a tela mais leve — o arquivo do Jyotish, por exemplo, tem ~78 KB). Corrigido em `design_system/admin.py::analyze_view`.
+
+**Se você criou um Design System com paleta vazia antes desta correção:** apague-o e refaça a análise — ou edite o `color_palette`/`typography` manualmente no admin.
+
 ## 🔍 Como debugar em geral
 
 1. `python manage.py check` primeiro — pega a maioria dos erros de configuração.
