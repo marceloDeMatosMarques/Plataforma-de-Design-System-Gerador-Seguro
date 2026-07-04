@@ -73,33 +73,40 @@ Na tela, você:
 
 Admin → **Projects → Projetos → Adicionar**. Escolha o `project_type` (isso define quais componentes serão gerados automaticamente), o `design_system`, e a `tech_stack` (`nextjs`, `react`, `django` ou `flask` — hoje só `nextjs`/`react` têm exportador dedicado).
 
-### 4. Gerar os componentes
+### 4. Gerar os componentes e as páginas
 
-Na tela do projeto (ou na listagem), clique **Gerar**. O sistema:
-- Cria um `ProjectComponent` para cada item de `required_components` do tipo escolhido.
-- Valida cada um contra o Design System.
-- Mostra uma mensagem: quantos foram gerados e se **todos são aderentes**.
+Na tela do projeto (ou na listagem), clique **Gerar**. O sistema faz duas coisas em sequência:
+
+1. **Componentes**: cria um `ProjectComponent` para cada item de `required_components` do tipo escolhido, valida cada um contra o Design System, e mostra quantos foram gerados e se **todos são aderentes**.
+2. **Páginas**: gera as páginas aplicáveis — as **obrigatórias** (Login, Logout, Profile, Settings, Dashboard, que entram em **todo** projeto) mais as do **tipo de projeto** (ex.: Home/About/Pricing/Contact numa Landing Page). Cada página vira um `ProjectPage`, na aba "Páginas Geradas" da tela do projeto.
+
+> [!example] Numa Landing Page
+> O clique em Gerar produz **9 páginas**: 5 obrigatórias + 4 públicas (Home, About, Pricing, Contact). Componentes que faltarem para montar essas páginas (ex.: Avatar, Chart, Tabs) são gerados automaticamente, sem regenerar os que já existem.
 
 > [!warning] Se aparecer "violações"
 > Abra o componente na lista de **Componentes de Projeto** — a seção "Detalhe das violações" mostra exatamente qual token causou o problema (ex.: `text-blue-500` fora da paleta).
 
 ### 5. Exportar
 
-Com o projeto em status **Pronto**, clique **Exportar**. A pasta final aparece em `exports/<slug-do-projeto>/`, pronta para `npm install && npm run dev`.
+Com o projeto em status **Pronto**, clique **Exportar**. A pasta final aparece em `exports/<slug-do-projeto>/`, pronta para `npm install && npm run dev`. As páginas viram arquivos em `src/app/<rota>/page.tsx` (ex.: `src/app/admin/login/page.tsx`, `src/app/page.tsx` para a Home).
 
-## 📦 Os 4 módulos em "Projects" (como funcionam hoje)
+## 📦 Os módulos em "Projects" (como funcionam hoje)
 
-Na seção **Projects** do admin você vê 4 itens. Eles se encaixam assim:
+Na seção **Projects** do admin você vê estes itens. Eles se encaixam assim:
 
 | Módulo | O que é | Você mexe? |
 |---|---|---|
-| **Tipos de projeto** (`ProjectType`) | O "molde": define quais componentes serão gerados (`required_components`) e quais páginas o projeto tem (`default_pages`). Ex.: *Landing Page* exige Button, Card, Hero, Features, Footer. Já vêm 2 cadastrados via fixtures. | Raramente — só para criar um novo tipo de molde |
+| **Tipos de projeto** (`ProjectType`) | O "molde": define quais componentes serão gerados (`required_components`) e quais templates de página públicos entram (`default_page_templates`). Ex.: *Landing Page* exige Button, Card, Hero, Features, Footer + templates Home/About/Pricing/Contact. Já vêm 2 cadastrados via fixtures. | Raramente — só para criar um novo tipo de molde, ou associar templates de página |
+| **Templates de Página** (`PageTemplate`) | O "molde" de uma página (rota, componentes exigidos, seções, integrações). 17 já vêm cadastrados: 5 **obrigatórios** (entram em todo projeto — Login, Logout, Profile, Settings, Dashboard) + 12 públicos (Home/About/Pricing/Contact + Blog/Product/Service/Case). | Raramente — para criar um tipo de página novo, ou associar os de lista/detalhe (Blog, Product, Service, Case) a um `ProjectType` |
 | **Projetos** (`Project`) | Um projeto seu de verdade. Junta **um Tipo** + **um Design System** + a stack (`nextjs`, etc.). Tem o status (`draft → ready → exported`). É aqui que ficam os botões **Gerar** e **Exportar**. | **Sim, o tempo todo** — é o centro de trabalho |
 | **Componentes de Projeto** (`ProjectComponent`) | Cada componente **gerado** para um projeto específico (com o código e o resultado da validação). São criados automaticamente quando você clica **Gerar**. | Só para inspecionar (ver código/violações) ou ajustar à mão |
+| **Páginas Geradas** (`ProjectPage`) | Cada página **gerada** para um projeto específico, a partir de um `PageTemplate` (com o código e a rota, ex.: `/admin/login`). Criadas automaticamente quando você clica **Gerar**. | Só para inspecionar o código gerado |
 | **Histórico de exportação** (`ProjectExport`) | Um registro por vez que você **exporta** um projeto (data, caminho, sucesso). | Só leitura |
 
 > [!example] Onde seus templates entram
-> Os templates (Fervor/Palun/Dashforge) **não** viram `Project` diretamente. O caminho é: **template → (Analisar Template) → Design System → escolher um Tipo de Projeto → criar Project → Gerar → Exportar**. O template serve para nascer o *Design System*; o *ProjectType* diz *o que* gerar; o *Project* amarra os dois.
+> Os templates (Fervor/Palun/Dashforge) **não** viram `Project` diretamente. O caminho é: **template → (Analisar Template) → Design System → escolher um Tipo de Projeto → criar Project → Gerar → Exportar**. O template serve para nascer o *Design System*; o *ProjectType* diz *o que* gerar (componentes **e** páginas); o *Project* amarra os dois.
+>
+> Não confunda o **template HTML** (Fervor/Palun/Jyotish, que você importa para criar um Design System) com o **PageTemplate** (molde de página do PDGS, como "Login" ou "Blog Detail") — são conceitos diferentes que só compartilham o nome "template".
 
 ## ❓ Sobre o botão "Pesquisar"
 

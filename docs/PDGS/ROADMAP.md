@@ -11,7 +11,8 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 
 ## 🔴 Prioridade alta (destrava risco real)
 
-- [ ] **Gerar templates de página, não só componentes** — hoje `Project.pages` (herdado de `ProjectType.default_pages`) é **só informativo**: nenhum service lê esse campo para gerar arquivos de página (`src/app/<pagina>/page.tsx`). O `AgentManager`/`ProjectExporter` só geram/exportam os `required_components`. Achado ao investigar por que o campo `pages` aparecia vazio sem exemplo no admin.
+- [x] ~~**Gerar templates de página, não só componentes**~~ — ✅ FEITO. Novo sistema `PageTemplate`/`ProjectPage`/`PageGenerator`: templates obrigatórios (login/logout/profile/settings/dashboard) entram em todo projeto; templates públicos (Home/About/Pricing/Contact, Blog/Product/Service/Case List+Detail) são associados por `ProjectType.default_page_templates`. Botão "Gerar" agora cria componentes **e** páginas; "Exportar" grava `src/app/<rota>/page.tsx`. Testado numa Landing Page: 9 páginas geradas e exportadas corretamente (incluindo rota dinâmica `/blog/[slug]`). Ver [[COMPONENTS#📄 Páginas geradas (o que o PDGS monta)]].
+  - Pendência menor: os 8 templates de lista/detalhe (Blog, Product, Service, Case) existem na fixture mas não estão associados a nenhum `ProjectType` ainda — só a Landing Page tem templates públicos associados. Associar quando criar tipos de projeto de blog/e-commerce/portfólio.
 
 - [x] ~~**Corrigir a raiz do repositório git**~~ — ✅ FEITO. `git init -b main` + commit inicial na pasta do projeto. Ver [[TROUBLESHOOTING#✅ Git raiz errada (RESOLVIDO)]]. (Nota: o `.git` da home ainda existe — não mexer sem certeza.)
 - [ ] **Apertar o `DSValidator` para espaçamentos nomeados** — hoje `p-4` (Tailwind padrão) passa mesmo quando o Design System só define tokens nomeados (`p-md`). Ver [[COMPONENTS#DSValidator]].

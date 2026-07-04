@@ -52,11 +52,15 @@ m3br-Seguro-Design-System/
 │       └── generate_project.py
 │
 ├── projects/                  # domínio: projetos do usuário
-│   ├── models.py             # ProjectType, Project, ProjectComponent, ProjectExport
-│   └── admin.py               # botões Gerar/Exportar, badges de status
+│   ├── models.py             # ProjectType, Project, ProjectComponent, ProjectExport,
+│   │                         # PageTemplate, ProjectPage
+│   ├── admin.py               # botões Gerar/Exportar, badges de status
+│   └── services/
+│       └── page_generator.py # PageGenerator (orquestra a geração de páginas)
 │
 ├── fixtures/
-│   └── initial_data.json     # 3 agentes + 2 tipos de projeto
+│   ├── initial_data.json     # 3 agentes + 2 tipos de projeto
+│   └── page_templates.json   # 17 templates de página (5 obrigatórios + 12 públicos)
 │
 ├── exports/                   # saída dos projetos exportados (gitignored)
 ├── docs/PDGS/                  # esta documentação (vault Obsidian)
@@ -110,7 +114,9 @@ Ver a versão detalhada em [[diagrams/fluxo-geracao]].
 | `agents.DSValidator` | Valida código gerado contra o DS (offline, regex) | [[COMPONENTS#DSValidator]] |
 | `projects.Project` | Projeto do usuário, liga DS + tipo + stack | [[COMPONENTS#Project]] |
 | `projects.ProjectComponent` | Componente gerado **para aquele projeto** | [[COMPONENTS#ProjectComponent]] |
-| `design_system.ProjectExporter` | Monta a pasta final exportável | [[COMPONENTS#ProjectExporter]] |
+| `projects.PageTemplate` / `ProjectPage` | Molde de página reutilizável / página gerada para um projeto | [[COMPONENTS#PageTemplate]] |
+| `projects.PageGenerator` | Orquestra a geração de páginas (garante componentes → gera página → persiste) | [[COMPONENTS#PageGenerator]] |
+| `design_system.ProjectExporter` | Monta a pasta final exportável (componentes + páginas) | [[COMPONENTS#ProjectExporter]] |
 
 ## 🔌 Integrações externas
 

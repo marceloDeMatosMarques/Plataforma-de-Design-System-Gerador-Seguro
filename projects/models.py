@@ -6,6 +6,66 @@ from django.db import models
 from design_system.models import ATOMIC_LEVELS, Component, DesignSystem
 
 
+class PageTemplate(models.Model):
+    """Template de página reutilizável entre projetos.
+
+    Define uma página (rota, componentes exigidos, seções e integrações) que
+    o PageGenerator adapta ao Design System de cada projeto. Alguns templates
+    são obrigatórios em todos os projetos (`is_required=True`, ex.: login,
+    profile, dashboard); outros são associados por tipo de projeto via
+    `ProjectType.default_page_templates` (ex.: Blog List só entra em projetos
+    de blog).
+    """
+
+    TEMPLATE_TYPES = [
+        ("admin", "Administrativa"),
+        ("public", "Pública"),
+        ("auth", "Autenticação"),
+    ]
+    LAYOUT_TYPES = [
+        ("single", "Página única (ex: Home, About)"),
+        ("list", "Lista (ex: Blog, Products)"),
+        ("detail", "Detalhe (ex: Post, Product)"),
+    ]
+
+    name = models.CharField(max_length=100)
+    slug = models.SlugField(unique=True)
+    template_type = models.CharField(max_length=20, choices=TEMPLATE_TYPES)
+    layout_type = models.CharField(max_length=20, choices=LAYOUT_TYPES)
+
+    required_components = models.JSONField(
+        default=list, blank=True, help_text='Ex.: ["Button", "Input", "Card"]'
+    )
+    sections = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text=(
+            'Ex.: {"header": {"components": ["Logo", "Navigation"]}, '
+            '"main": {"components": ["Form", "Button"]}}'
+        ),
+    )
+    integrations = models.JSONField(
+        default=list,
+        blank=True,
+        help_text='Ex.: ["google_analytics", "stripe", "seo"]',
+    )
+    template_code = models.TextField(
+        blank=True, help_text="Template Next.js/React base que será adaptado pela IA"
+    )
+    is_required = models.BooleanField(
+        default=False,
+        help_text="Se é obrigatória em todos os projetos (ex.: login, profile, dashboard)",
+    )
+
+    class Meta:
+        ordering = ["template_type", "name"]
+        verbose_name = "Template de Página"
+        verbose_name_plural = "Templates de Página"
+
+    def __str__(self) -> str:
+        return f"{self.get_template_type_display()} - {self.name}"
+
+
 class ProjectType(models.Model):
     """Tipo de projeto/serviço (dashboard, landing, etc.)."""
 
@@ -18,6 +78,12 @@ class ProjectType(models.Model):
     )
     default_pages = models.JSONField(
         default=list, blank=True, help_text="Páginas criadas por padrão"
+    )
+    default_page_templates = models.ManyToManyField(
+        PageTemplate,
+        related_name="project_types",
+        blank=True,
+        help_text="Templates de página (PageTemplate) incluídos neste tipo de projeto",
     )
 
     def __str__(self) -> str:
@@ -56,9 +122,8 @@ class Project(models.Model):
         help_text=(
             'Lista simples de nomes de página, ex.: ["Home", "About", "Contact"]. '
             "Se deixar em branco, herda automaticamente de default_pages do Tipo de "
-            "Projeto ao salvar. Hoje é só informativo — a geração de componentes usa "
-            "required_components do Tipo de Projeto; a geração de páginas ainda não "
-            "está implementada (ver ROADMAP)."
+            "Projeto ao salvar. É só informativo — quem gera páginas de verdade é o "
+            "PageGenerator, a partir de PageTemplate (ver ProjectPage)."
         ),
     )
 
@@ -112,6 +177,41 @@ class ProjectComponent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.project.name} - {self.name}"
+
+
+class ProjectPage(models.Model):
+    """Página gerada para um projeto específico, a partir de um PageTemplate.
+
+    O related_name do FK para Project é `generated_pages` (não `pages`) porque
+    `Project.pages` já existe como um JSONField simples — usar o mesmo nome
+    criaria conflito entre o campo e a relação reversa.
+    """
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="generated_pages")
+    template = models.ForeignKey(
+        PageTemplate, on_delete=models.PROTECT, help_text="Template base usado"
+    )
+
+    route = models.CharField(max_length=200, help_text="Ex.: /admin/login, /blog/[slug]")
+    generated_code = models.TextField(blank=True)
+
+    components_used = models.ManyToManyField(
+        ProjectComponent, related_name="used_in_pages", blank=True
+    )
+    custom_styles = models.JSONField(default=dict, blank=True)
+    custom_logic = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ["project", "route"]
+        ordering = ["route"]
+        verbose_name = "Página Gerada"
+        verbose_name_plural = "Páginas Geradas"
+
+    def __str__(self) -> str:
+        return f"{self.project.name} - {self.route}"
 
 
 class ProjectExport(models.Model):

@@ -10,6 +10,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/). Este projeto
 
 ## [Unreleased]
 
+### Added
+- **Sistema de templates de páginas reutilizáveis** (feature completa, a pedido do usuário):
+  - Novos models `PageTemplate` (template reutilizável entre projetos: nome, tipo admin/public/auth, layout single/list/detail, componentes exigidos, seções, integrações) e `ProjectPage` (página gerada para um projeto específico, `related_name="generated_pages"` para não colidir com o `Project.pages` já existente).
+  - `ProjectType.default_page_templates` (M2M) — associa templates públicos a cada tipo de projeto.
+  - `AgentManager.ensure_component()` (gera um componente só se faltar, sem regenerar os existentes) e `AgentManager.generate_page()` (gera o código de uma página completa).
+  - `PromptBuilder.build_page_prompt()` — injeta tokens do DS + componentes disponíveis + seções/integrações do template.
+  - Novo service `projects/services/page_generator.py::PageGenerator` — orquestra tudo (templates obrigatórios + os do tipo de projeto → garante componentes → gera página → persiste).
+  - `ProjectExporter._export_pages()` — grava cada página em `src/app/<rota>/page.tsx` (raiz vira `src/app/page.tsx`; rotas dinâmicas como `/blog/[slug]` viram pastas literais).
+  - Botão "Gerar" no admin agora gera componentes **e** páginas numa tacada só.
+  - `fixtures/page_templates.json`: 17 templates — 5 obrigatórios (Login/Logout/Profile/Settings/Dashboard) + 12 públicos (Home/About/Pricing/Contact + Blog/Product/Service/Case List+Detail). Os 4 primeiros públicos foram associados à Landing Page existente.
+  - Testado numa Landing Page real via admin (test.Client): 9 páginas geradas e exportadas corretamente, incluindo rota dinâmica.
+
 ### Fixed
 - **Campo `pages` do Projeto sem exemplo e nunca preenchido**: o admin mostrava uma caixa JSON vazia sem indicação do formato. Agora tem `help_text` com exemplo e, se deixado em branco, **herda automaticamente** de `project_type.default_pages` ao salvar (`ProjectAdmin.save_model`). Documentado também que o campo é hoje só informativo (nenhum service gera páginas de fato — ver [[ROADMAP]]).
 - **Bug real encontrado pelo usuário**: paleta de cores e fontes ficavam vazias ao clicar "Criar Design System" (apareciam corretamente na tela de análise, mas somiam na criação). Causa: reenvio do formulário com o HTML já preenchido fazia a view pular a releitura do arquivo/CSS. Corrigido: a view sempre relê o arquivo do disco quando há um caminho informado. Ver [[TROUBLESHOOTING#✅ Problema (RESOLVIDO): paleta/fontes somem ao clicar "Criar Design System"]].

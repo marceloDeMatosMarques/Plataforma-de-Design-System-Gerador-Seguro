@@ -11,10 +11,14 @@ erDiagram
     DesignSystem ||--o{ Component : "possui"
     DesignSystem ||--o{ Project : "usado por"
     ProjectType ||--o{ Project : "define tipo"
+    ProjectType }o--o{ PageTemplate : "default_page_templates"
     Project ||--o{ ProjectComponent : "gera"
+    Project ||--o{ ProjectPage : "generated_pages"
     Project ||--o{ ProjectExport : "histórico"
     Project ||--o{ AgentTask : "rastreia"
     Component ||--o{ ProjectComponent : "opcional: base_component"
+    PageTemplate ||--o{ ProjectPage : "template base"
+    ProjectComponent }o--o{ ProjectPage : "components_used"
     Agent ||--o{ AgentTask : "executa"
 
     DesignSystem {
@@ -61,6 +65,22 @@ erDiagram
         string tech_stack
         string export_path
         bool succeeded
+    }
+    PageTemplate {
+        int id PK
+        string name
+        string template_type
+        string layout_type
+        json required_components
+        json sections
+        json integrations
+        bool is_required
+    }
+    ProjectPage {
+        int id PK
+        string route
+        text generated_code
+        json custom_styles
     }
     Agent {
         int id PK

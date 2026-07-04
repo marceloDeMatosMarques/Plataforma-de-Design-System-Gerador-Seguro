@@ -1,0 +1,288 @@
+[
+  {
+    "model": "projects.pagetemplate",
+    "pk": 1,
+    "fields": {
+      "name": "Login",
+      "slug": "login",
+      "template_type": "auth",
+      "layout_type": "single",
+      "required_components": ["Input", "Button", "Card"],
+      "sections": {"main": {"components": ["Card", "Input", "Button"], "layout": "centered"}},
+      "integrations": ["seo"],
+      "is_required": true,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 2,
+    "fields": {
+      "name": "Logout",
+      "slug": "logout",
+      "template_type": "auth",
+      "layout_type": "single",
+      "required_components": [],
+      "sections": {},
+      "integrations": [],
+      "is_required": true,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 3,
+    "fields": {
+      "name": "Profile",
+      "slug": "profile",
+      "template_type": "admin",
+      "layout_type": "single",
+      "required_components": ["Avatar", "Input", "Button", "Card"],
+      "sections": {
+        "header": {"components": ["Avatar"]},
+        "main": {"components": ["Card", "Input", "Button"]}
+      },
+      "integrations": ["seo"],
+      "is_required": true,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 4,
+    "fields": {
+      "name": "Settings",
+      "slug": "settings",
+      "template_type": "admin",
+      "layout_type": "single",
+      "required_components": ["Tabs", "Input", "Button", "Toggle"],
+      "sections": {
+        "main": {
+          "tabs": [
+            {"name": "Google Analytics", "integration": "google_analytics"},
+            {"name": "SEO", "integration": "seo"},
+            {"name": "Pagamento", "integration": "stripe"}
+          ]
+        }
+      },
+      "integrations": ["google_analytics", "seo", "stripe"],
+      "is_required": true,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 5,
+    "fields": {
+      "name": "Dashboard",
+      "slug": "dashboard",
+      "template_type": "admin",
+      "layout_type": "single",
+      "required_components": ["Card", "Chart", "Stats"],
+      "sections": {
+        "header": {"components": ["Stats"]},
+        "main": {"components": ["Card", "Chart"]}
+      },
+      "integrations": ["google_analytics"],
+      "is_required": true,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 6,
+    "fields": {
+      "name": "Blog List",
+      "slug": "blog-list",
+      "template_type": "public",
+      "layout_type": "list",
+      "required_components": ["Card", "Badge", "Avatar"],
+      "sections": {
+        "header": {"components": ["SearchBar"]},
+        "main": {"components": ["Card"], "layout": "grid"}
+      },
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 7,
+    "fields": {
+      "name": "Blog Detail",
+      "slug": "blog-detail",
+      "template_type": "public",
+      "layout_type": "detail",
+      "required_components": ["Avatar", "Badge", "ShareButtons"],
+      "sections": {
+        "header": {"components": ["Avatar", "Badge"]},
+        "main": {"content": "markdown"},
+        "footer": {"components": ["ShareButtons"]}
+      },
+      "integrations": ["seo", "google_analytics"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 8,
+    "fields": {
+      "name": "Product List",
+      "slug": "product-list",
+      "template_type": "public",
+      "layout_type": "list",
+      "required_components": ["Card", "Badge", "Button"],
+      "sections": {
+        "header": {"components": ["SearchBar", "FilterBar"]},
+        "main": {"components": ["Card"], "layout": "grid"}
+      },
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 9,
+    "fields": {
+      "name": "Product Detail",
+      "slug": "product-detail",
+      "template_type": "public",
+      "layout_type": "detail",
+      "required_components": ["Button", "Badge", "ImageGallery"],
+      "sections": {"main": {"components": ["ImageGallery", "Button", "Badge"]}},
+      "integrations": ["seo", "stripe"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 10,
+    "fields": {
+      "name": "Service List",
+      "slug": "service-list",
+      "template_type": "public",
+      "layout_type": "list",
+      "required_components": ["Card", "Icon"],
+      "sections": {"main": {"components": ["Card"], "layout": "grid"}},
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 11,
+    "fields": {
+      "name": "Service Detail",
+      "slug": "service-detail",
+      "template_type": "public",
+      "layout_type": "detail",
+      "required_components": ["Button", "Icon", "Testimonial"],
+      "sections": {"main": {"components": ["Icon", "Button", "Testimonial"]}},
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 12,
+    "fields": {
+      "name": "Case List",
+      "slug": "case-list",
+      "template_type": "public",
+      "layout_type": "list",
+      "required_components": ["Card", "Badge"],
+      "sections": {"main": {"components": ["Card"], "layout": "grid"}},
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 13,
+    "fields": {
+      "name": "Case Detail",
+      "slug": "case-detail",
+      "template_type": "public",
+      "layout_type": "detail",
+      "required_components": ["Badge", "ImageGallery", "Stats"],
+      "sections": {
+        "header": {"components": ["Badge"]},
+        "main": {"components": ["ImageGallery", "Stats"]}
+      },
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 14,
+    "fields": {
+      "name": "Home",
+      "slug": "home",
+      "template_type": "public",
+      "layout_type": "single",
+      "required_components": ["Button", "Card"],
+      "sections": {
+        "header": {"components": ["Navbar"]},
+        "main": {"components": ["Hero", "Features", "Card"]},
+        "footer": {"components": ["Footer"]}
+      },
+      "integrations": ["seo", "google_analytics"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 15,
+    "fields": {
+      "name": "About",
+      "slug": "about",
+      "template_type": "public",
+      "layout_type": "single",
+      "required_components": ["Card"],
+      "sections": {"main": {"components": ["Card"]}},
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 16,
+    "fields": {
+      "name": "Pricing",
+      "slug": "pricing",
+      "template_type": "public",
+      "layout_type": "single",
+      "required_components": ["Card", "Button", "Badge"],
+      "sections": {"main": {"components": ["Card", "Button", "Badge"], "layout": "grid"}},
+      "integrations": ["seo", "stripe"],
+      "is_required": false,
+      "template_code": ""
+    }
+  },
+  {
+    "model": "projects.pagetemplate",
+    "pk": 17,
+    "fields": {
+      "name": "Contact",
+      "slug": "contact",
+      "template_type": "public",
+      "layout_type": "single",
+      "required_components": ["Input", "Button", "Card"],
+      "sections": {"main": {"components": ["Card", "Input", "Button"]}},
+      "integrations": ["seo"],
+      "is_required": false,
+      "template_code": ""
+    }
+  }
+]

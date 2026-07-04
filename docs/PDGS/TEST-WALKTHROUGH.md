@@ -81,20 +81,20 @@ Duas formas: importar de um template, ou cadastrar à mão. Teste a importação
   Salve.
   ✅ Esperado: ao reabrir o projeto, o campo `pages` já vem preenchido (ex.: `["Home", "About", "Pricing", "Contact"]`), sem você ter digitado nada.
 
-> [!note] `pages` é só informativo por enquanto
-> Esse campo não gera páginas de verdade ainda — só os componentes (`required_components`) são gerados/exportados. Ver [[ROADMAP]].
+> [!note] O campo `pages` (JSON) é só informativo — quem gera de verdade é o `PageTemplate`
+> `Project.pages` é só uma lista de nomes para referência. As páginas de fato (com código gerado e rota) vêm de `PageTemplate`/`ProjectPage`, associados via `ProjectType.default_page_templates` — é isso que o passo 3.2 testa a seguir.
 
 - [ ] **3.2 — Gerar.** Na tela do projeto (ou na lista), clique **Gerar**.
-  ✅ Esperado: mensagem "5 componente(s) gerado(s). Todos aderentes ao DS: sim". Status muda para **Pronto**.
+  ✅ Esperado: duas mensagens — "5 componente(s) gerado(s). Todos aderentes ao DS: sim" **e** "9 página(s) gerada(s)". Status muda para **Pronto**.
 
-- [ ] **3.3 — Ver os componentes.** Admin → **Componentes de Projeto** (ou o inline dentro do projeto).
-  ✅ Esperado: 5 componentes, cada um com selo verde **"✓ Aderente ao DS"**.
+- [ ] **3.3 — Ver os componentes e as páginas.** Admin → **Componentes de Projeto** e **Páginas Geradas** (ou os inlines dentro do projeto).
+  ✅ Esperado: 5 componentes com selo verde **"✓ Aderente ao DS"**, e 9 páginas com rotas como `/`, `/about`, `/admin/login`, `/admin/dashboard`, etc.
 
 - [ ] **3.4 — Exportar.** No projeto, clique **Exportar**.
   ✅ Esperado: mensagem com o caminho `exports\teste-palun`. Status muda para **Exportado**.
 
 - [ ] **3.5 — Conferir o export.** No Explorer, abra `exports\teste-palun\`.
-  ✅ Esperado: `package.json`, `tailwind.config.js`, `README.md`, e `src/components/atoms|molecules|organisms/*.tsx`.
+  ✅ Esperado: `package.json`, `tailwind.config.js`, `README.md`, `src/components/atoms|molecules|organisms/*.tsx`, **e** `src/app/page.tsx`, `src/app/about/page.tsx`, `src/app/admin/login/page.tsx` etc.
 
 ---
 

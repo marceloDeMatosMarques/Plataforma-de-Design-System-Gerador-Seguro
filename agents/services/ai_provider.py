@@ -23,7 +23,7 @@ from django.conf import settings
 
 
 # Tarefas consideradas "críticas" — preferem Claude/OpenAI (se configurados).
-CRITICAL_TASKS = {"component", "validation"}
+CRITICAL_TASKS = {"component", "validation", "page"}
 
 
 class AIProviderError(RuntimeError):
@@ -203,6 +203,25 @@ class AIProvider:
             )
         elif task_type == "validation":
             text = '{"is_valid": true, "violations": [], "suggestions": ["[MOCK] validação simulada"]}'
+        elif task_type == "page":
+            text = (
+                "```tsx\n"
+                "// [MOCK] Página gerada sem chamar IA real.\n"
+                "export default function MockPage() {\n"
+                "  return (\n"
+                '    <div className="min-h-screen flex items-center justify-center '
+                'bg-neutral-50 p-md">\n'
+                '      <div className="bg-white rounded-lg shadow-md p-lg max-w-md w-full">\n'
+                '        <h1 className="text-2xl font-bold text-primary-500 mb-md">'
+                "Página Mock</h1>\n"
+                '        <p className="text-neutral-600">Conteúdo simulado — desligue o '
+                "modo de teste para gerar de verdade.</p>\n"
+                "      </div>\n"
+                "    </div>\n"
+                "  );\n"
+                "}\n"
+                "```"
+            )
         elif task_type in {"design", "analysis"}:
             text = (
                 '{"colors": {"primary": {"500": "#3b82f6"}}, '

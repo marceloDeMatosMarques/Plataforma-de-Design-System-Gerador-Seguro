@@ -1,5 +1,5 @@
 """
-Orquestra os agentes de IA para gerar e validar componentes de um projeto.
+Orquestra os agentes de IA para gerar e validar componentes e páginas de um projeto.
 
 Fluxo síncrono e mockável:
   - Em modo mock (settings/admin) nenhuma API é chamada.
@@ -103,6 +103,59 @@ class AgentManager:
             else {"is_valid": True, "violations": [], "summary": "sem DS para validar"}
         )
         return {"code": code, "validation": validation, "task": task}
+
+    def ensure_component(self, project, name: str, atomic_level: str = "atom"):
+        """Garante que existe um ProjectComponent com esse nome no projeto.
+
+        Ao contrário de `generate_project()` (que sempre regenera tudo), este
+        método só gera via IA se o componente ainda **não existir** — usado
+        pelo PageGenerator para completar componentes que uma página exige
+        mas o projeto ainda não tem, sem re-chamar IA para o que já existe.
+        """
+        from projects.models import ProjectComponent
+
+        existing = ProjectComponent.objects.filter(project=project, name=name).first()
+        if existing:
+            return existing
+
+        self.project = project
+        self.design_system = project.design_system
+        self.prompt_builder = PromptBuilder(self.design_system)
+        self.validator = DSValidator(self.design_system)
+
+        out = self.generate_component({"name": name}, atomic_level)
+        comp, _ = ProjectComponent.objects.update_or_create(
+            project=project, name=name,
+            defaults={
+                "atomic_level": atomic_level,
+                "code": out["code"],
+                "validation": out["validation"],
+            },
+        )
+        return comp
+
+    def generate_page(self, project, template) -> dict:
+        """Gera o código de uma página completa a partir de um PageTemplate.
+
+        Reaproveita o agente de especialidade 'component' (mesmo usado para
+        gerar componentes isolados) e o mesmo pipeline de extração/registro de
+        AgentTask — uma página é, na prática, uma composição maior deles.
+        """
+        from projects.models import ProjectComponent
+
+        self.project = project
+        self.design_system = project.design_system
+        self.prompt_builder = PromptBuilder(self.design_system)
+
+        components = list(
+            ProjectComponent.objects.filter(project=project, name__in=template.required_components)
+        )
+        components_code = "\n\n".join(f"// {c.name}\n{c.code}" for c in components)
+
+        prompt = self.prompt_builder.build_page_prompt(template, components_code)
+        task = self._run_task("component", "page", prompt, {"template": template.slug})
+        code = self._extract_code(task.output_data.get("text", ""))
+        return {"code": code, "task": task, "components": components}
 
     def generate_project(self, project) -> dict:
         """Gera todos os componentes obrigatórios do tipo do projeto.

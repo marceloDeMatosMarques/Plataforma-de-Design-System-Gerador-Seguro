@@ -63,6 +63,54 @@ seguindo ESTRITAMENTE o Design System abaixo.
 Retorne APENAS o código do componente em um bloco ```tsx.
 """
 
+    def build_page_prompt(self, template, components_code: str) -> str:
+        """Prompt para gerar uma página completa (Next.js/App Router).
+
+        `template` é uma instância de projects.models.PageTemplate.
+        """
+        return f"""Você é especialista em Next.js 14 (App Router) e React.
+
+TAREFA: Gerar a página completa "{template.name}", seguindo ESTRITAMENTE o
+Design System abaixo — igual às regras de geração de componentes.
+
+## DESIGN SYSTEM (NÃO DESVIE)
+```json
+{self._tokens()}
+```
+
+## COMPONENTES DISPONÍVEIS NO PROJETO (importe de '@/components/...')
+```
+{components_code or '(nenhum componente disponível ainda)'}
+```
+
+## ESTRUTURA DA PÁGINA (seções)
+```json
+{json.dumps(template.sections or {}, ensure_ascii=False, indent=2)}
+```
+
+## INTEGRAÇÕES NECESSÁRIAS
+{json.dumps(template.integrations or [], ensure_ascii=False)}
+- google_analytics: adicione a tag do Google Analytics
+- seo: adicione metadata do Next.js (export const metadata / generateMetadata)
+- stripe: configure Stripe Elements no formulário relevante
+
+## TEMPLATE BASE (opcional, adapte se houver)
+```
+{template.template_code or 'Criar do zero'}
+```
+
+## REGRAS OBRIGATÓRIAS
+1. Use APENAS cores/espaçamentos/tipografia do Design System acima.
+2. NÃO use valores arbitrários (ex.: p-[20px]) nem hex hardcoded.
+3. Use os componentes disponíveis quando fizerem sentido; não invente componentes que não estão na lista.
+4. Siga padrões Next.js 14 (App Router); use 'use client' apenas se necessário.
+5. Mobile-first (sm:, md:, lg:). Acessibilidade (ARIA).
+6. TypeScript + JSDoc.
+
+## RESPOSTA
+Retorne APENAS o código da página em um bloco ```tsx (sem explicações).
+"""
+
     def build_validation_prompt(self, code: str) -> str:
         return f"""Você é um auditor de Design System. Valide o código abaixo.
 

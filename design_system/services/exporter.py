@@ -54,6 +54,7 @@ class ProjectExporter:
             },
         })
         self._export_components()
+        self._export_pages()
         self._write("README.md", self._readme())
         return str(self.export_path)
 
@@ -83,6 +84,20 @@ class ProjectExporter:
             folder = self.export_path / subdir / f"{comp.atomic_level}s"
             folder.mkdir(parents=True, exist_ok=True)
             (folder / f"{comp.name}.tsx").write_text(comp.code or "", encoding="utf-8")
+
+    def _export_pages(self) -> None:
+        """Exporta as ProjectPage geradas para src/app/<rota>/page.tsx.
+
+        Rota "/" vira src/app/page.tsx; segmentos dinâmicos como "[slug]"
+        viram pastas literais (válido em Windows/Linux/Mac).
+        """
+        for page in self.project.generated_pages.all():
+            segments = [s for s in page.route.split("/") if s]
+            page_dir = self.export_path / "src" / "app"
+            for seg in segments:
+                page_dir = page_dir / seg
+            page_dir.mkdir(parents=True, exist_ok=True)
+            (page_dir / "page.tsx").write_text(page.generated_code or "", encoding="utf-8")
 
     def _list_components(self, level: str) -> str:
         names = self.project.components.filter(atomic_level=level).values_list("name", flat=True)

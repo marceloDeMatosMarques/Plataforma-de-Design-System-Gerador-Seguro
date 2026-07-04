@@ -50,15 +50,32 @@ Ver também: [[ARCHITECTURE]] · [[API]]
 - **Agent**: nome, especialidade (`design`/`component`/`layout`/`accessibility`/`performance`), provedor (`auto`/`gemini`/`claude`/`openai`), modelo, temperatura, `max_tokens`.
 - **AgentTask**: histórico de cada chamada — `status` (`pending→processing→completed/failed`), `provider_used`, `model_used`, `input_data`/`output_data` (JSON), `error_message`.
 
-### ProjectType / Project / ProjectComponent / ProjectExport
+### PageTemplate
+`projects/models.py` — template de página **reutilizável entre projetos** (não é uma página de um projeto específico — isso é `ProjectPage`, abaixo).
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| `name`, `slug` | str | Ex.: "Login", "Blog Detail" |
+| `template_type` | choice | `admin` / `public` / `auth` |
+| `layout_type` | choice | `single` (Home, About) / `list` (Blog, Products) / `detail` (Post, Product) |
+| `required_components` | JSON | Lista simples de nomes, ex.: `["Input", "Button", "Card"]` |
+| `sections` | JSON | Estrutura de seções (header/main/footer + componentes de cada uma) |
+| `integrations` | JSON | Ex.: `["seo", "google_analytics", "stripe"]` |
+| `template_code` | text | Template base opcional que a IA adapta |
+| `is_required` | bool | Se **True**, entra em **todo** projeto (ex.: login, profile, dashboard, settings, logout) |
+
+17 templates pré-cadastrados em `fixtures/page_templates.json` — 5 obrigatórios (auth/admin) + 12 públicos (Home/About/Pricing/Contact + Blog/Product/Service/Case List+Detail).
+
+### ProjectType / Project / ProjectComponent / ProjectPage / ProjectExport
 `projects/models.py`
 
-- **ProjectType**: `required_components` (JSON) e `default_pages` (JSON) — o "molde" de um tipo de projeto (ex.: Landing Page exige Button, Card, Hero, Features, Footer).
-- **Project**: liga um `ProjectType` + um `DesignSystem` + `tech_stack`. `status`: `draft → generating → ready → exported`. Campo `pages` (lista de nomes, ex.: `["Home", "About"]`) — se deixado vazio, **herda automaticamente** de `project_type.default_pages` ao salvar (`ProjectAdmin.save_model`).
-
-> [!warning] `pages` é só informativo hoje
-> Nenhum service lê `Project.pages` para gerar arquivos de página de fato — só os `required_components` do `ProjectType` são gerados/exportados. Ver [[ROADMAP]].
+- **ProjectType**: `required_components` (JSON) e `default_pages` (JSON) — o "molde" de um tipo de projeto (ex.: Landing Page exige Button, Card, Hero, Features, Footer). `default_page_templates` (M2M para `PageTemplate`) — quais templates públicos entram nesse tipo de projeto (ex.: Landing Page → Home/About/Pricing/Contact).
+- **Project**: liga um `ProjectType` + um `DesignSystem` + `tech_stack`. `status`: `draft → generating → ready → exported`. Campo `pages` (lista de nomes, ex.: `["Home", "About"]`) — se deixado vazio, **herda automaticamente** de `project_type.default_pages` ao salvar (`ProjectAdmin.save_model`). É só informativo — quem gera páginas de fato é o `PageGenerator`, via `ProjectPage`.
 - **ProjectComponent**: componente gerado **para aquele projeto específico** (não polui o `DesignSystem` compartilhado — decisão de design para evitar conflito de `unique_together` quando dois projetos pedem "Button"). Guarda `code`, `validation` (resultado do `DSValidator`), `is_customized`.
+- **ProjectPage**: página gerada para um projeto, a partir de um `PageTemplate`. Guarda `route` (ex.: `/admin/login`, `/blog/[slug]`), `generated_code`, `components_used` (M2M para `ProjectComponent`). `unique_together = [project, route]`.
+
+  > [!warning] Por que o related_name é `generated_pages`, não `pages`
+  > `Project.pages` já existe como `JSONField` (lista de nomes, só informativo). O FK de `ProjectPage.project` usa `related_name="generated_pages"` para não colidir com esse campo — `project.pages` continua sendo a lista de nomes; `project.generated_pages.all()` são as páginas de fato geradas.
 - **ProjectExport**: log de cada exportação (`tech_stack`, `export_path`, `succeeded`).
 
 ---
@@ -119,10 +136,11 @@ html = BootstrapToTailwindConverter().convert('<a class="btn btn-primary">X</a>'
 ### PromptBuilder
 `agents/services/prompt_builder.py`
 
-Monta os 3 prompts usados pelo `AgentManager`, sempre injetando os tokens do `DesignSystem` em JSON dentro do prompt — é isso que impede a IA de "esquecer" a paleta:
+Monta os prompts usados pelo `AgentManager`, sempre injetando os tokens do `DesignSystem` em JSON dentro do prompt — é isso que impede a IA de "esquecer" a paleta:
 
 - `build_design_analysis_prompt(html)`
 - `build_component_prompt(spec, level)`
+- `build_page_prompt(template, components_code)` — monta o prompt de uma página completa: tokens do DS + componentes disponíveis + `sections`/`integrations` do `PageTemplate` + `template_code` opcional.
 - `build_validation_prompt(code)`
 
 ### AgentManager
@@ -132,9 +150,30 @@ Monta os 3 prompts usados pelo `AgentManager`, sempre injetando os tokens do `De
 |---|---|
 | `analyze_template(html)` | Chama IA para extrair um DS de um HTML |
 | `generate_component(spec, atomic_level)` | Gera 1 componente + valida + retorna `{code, validation, task}` |
-| `generate_project(project)` | Gera **todos** os componentes obrigatórios do `ProjectType`, salva `ProjectComponent`, atualiza `status` do projeto |
+| `generate_project(project)` | Gera **todos** os componentes obrigatórios do `ProjectType`, salva `ProjectComponent`, atualiza `status` do projeto. **Sempre regenera** (mesmo se o componente já existir). |
+| `ensure_component(project, name, atomic_level="atom")` | Gera um componente **só se ele ainda não existir** no projeto (não regenera). Usado pelo `PageGenerator` para completar componentes que uma página exige. |
+| `generate_page(project, template)` | Gera o código de uma página completa a partir de um `PageTemplate` — reaproveita o agente de especialidade `component` e retorna `{code, task, components}` |
 
 Cada chamada de IA é registrada como `AgentTask` (rastreabilidade completa: prompt, resposta, provedor, modelo, erro se houver).
+
+### PageGenerator
+`projects/services/page_generator.py` · orquestra a geração de páginas (fino — delega o trabalho pesado ao `AgentManager`)
+
+| Método | O que faz |
+|---|---|
+| `applicable_templates()` | `PageTemplate` obrigatórios (`is_required=True`) + os do `project.project_type.default_page_templates`, sem duplicar |
+| `generate_all_pages()` | Gera todas as páginas aplicáveis, retorna lista de `ProjectPage` |
+| `generate_page(template)` | Garante os componentes que a página exige (`AgentManager.ensure_component`), pede o código (`AgentManager.generate_page`), salva/atualiza `ProjectPage` e seta `components_used` |
+
+```python
+from projects.services.page_generator import PageGenerator
+
+paginas = PageGenerator(project).generate_all_pages()
+# Numa Landing Page: 5 obrigatórias (login/logout/profile/settings/dashboard)
+# + 4 públicas (Home/About/Pricing/Contact) = 9 páginas
+```
+
+Rotas conhecidas ficam num mapa fixo (`_ROUTE_MAP` em `page_generator.py`) — o que não estiver lá cai no fallback `/<slug-do-template>`.
 
 ### DSValidator
 `agents/services/validator.py` · **o "Seguro" do PDGS — offline, determinístico**
@@ -160,7 +199,9 @@ Detecta 3 classes de violação:
 ### ProjectExporter
 `design_system/services/exporter.py`
 
-`export()` escolhe entre `export_nextjs()` (stacks `nextjs`/`react`) e `export_generic()` (fallback para as demais), grava a estrutura de pastas, `package.json`, `tailwind.config`, os `.tsx` de cada `ProjectComponent`, um `README.md` autogerado, e registra um `ProjectExport`.
+`export()` escolhe entre `export_nextjs()` (stacks `nextjs`/`react`) e `export_generic()` (fallback para as demais), grava a estrutura de pastas, `package.json`, `tailwind.config`, os `.tsx` de cada `ProjectComponent`, as **páginas geradas** (`_export_pages()`), um `README.md` autogerado, e registra um `ProjectExport`.
+
+**`_export_pages()`** converte cada `ProjectPage.route` num caminho de arquivo: `/` → `src/app/page.tsx`; `/admin/login` → `src/app/admin/login/page.tsx`; segmentos dinâmicos como `/blog/[slug]` viram pastas literais `src/app/blog/[slug]/page.tsx` (válido em Windows/Linux/Mac).
 
 ---
 
@@ -169,13 +210,16 @@ Detecta 3 classes de violação:
 ### ProjectAdmin
 `projects/admin.py` — adiciona 2 URLs customizadas via `get_urls()`:
 
-- `<id>/generate/` → chama `AgentManager().generate_project()`, mostra mensagem de sucesso/aviso.
+- `<id>/generate/` → chama `AgentManager().generate_project()` (componentes) **e depois** `PageGenerator(project).generate_all_pages()` (páginas), mostra mensagem de sucesso/aviso para cada etapa.
 - `<id>/export/` → chama `ProjectExporter().export()`, bloqueia se o projeto ainda não estiver `ready`/`exported`.
 
-Também renderiza badges de status (`status_badge`) e os botões Gerar/Exportar (`actions_column`) via `format_html`.
+Também renderiza badges de status (`status_badge`) e os botões Gerar/Exportar (`actions_column`) via `format_html`. Tem inlines de `ProjectComponent` e `ProjectPage` (`ProjectPageInline`) na tela do projeto.
 
-### ProjectComponentAdmin
-Mostra selo de validação (`validation_status`), lista detalhada de violações (`violations_detail`) e prévia do código com fundo escuro (`code_preview`).
+### ProjectComponentAdmin / ProjectPageAdmin
+Mostram selo de validação (`validation_status`, só componentes), lista detalhada de violações (`violations_detail`, só componentes) e prévia do código com fundo escuro (`code_preview`, ambos).
+
+### PageTemplateAdmin
+Lista/filtra por `template_type`/`layout_type`/`is_required`; campos organizados em seções (básico / estrutura / template).
 
 ### AISettingsAdmin
 `core/admin.py` — força singleton (`has_add_permission` bloqueia 2º registro, `has_delete_permission` sempre `False`), mascara as 3 chaves de API com `PasswordInput`, e organiza campos em seções com `description` explicativa.
@@ -193,3 +237,21 @@ Estes não são classes Python — são os componentes React/Tailwind que a IA p
 | `organism` | Navbar, Sidebar, Hero, Features, Footer |
 
 Cada um nasce como `ProjectComponent.code` (TSX), passa pelo `DSValidator`, e é exportado para `src/components/<nivel>s/<Nome>.tsx`. Ver exemplo real do fluxo em [[diagrams/fluxo-geracao]].
+
+## 📄 Páginas geradas (o que o PDGS *monta*)
+
+Além de componentes isolados, o PDGS gera **páginas completas** a partir de `PageTemplate` (ver seção de modelos acima). Testado numa Landing Page: 9 páginas geradas automaticamente ao clicar "Gerar" —
+
+| Rota | Template | Obrigatória em todo projeto? |
+|---|---|---|
+| `/admin/login` | Login | Sim |
+| `/admin/logout` | Logout | Sim |
+| `/admin/profile` | Profile | Sim |
+| `/admin/settings` | Settings | Sim |
+| `/admin/dashboard` | Dashboard | Sim |
+| `/` | Home | Só Landing Page |
+| `/about` | About | Só Landing Page |
+| `/pricing` | Pricing | Só Landing Page |
+| `/contact` | Contact | Só Landing Page |
+
+Cada `ProjectPage.generated_code` é exportado para `src/app/<rota>/page.tsx` (ver `ProjectExporter._export_pages()`). Templates de lista/detalhe (Blog, Product, Service, Case) existem na fixture mas **não estão associados a nenhum `ProjectType` ainda** — associe pelo admin (`ProjectType.default_page_templates`) quando criar um tipo de projeto de blog/e-commerce/portfólio.

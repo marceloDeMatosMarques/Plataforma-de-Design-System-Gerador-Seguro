@@ -3,7 +3,9 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import path, reverse
 from django.utils.html import format_html
 
-from .models import Project, ProjectComponent, ProjectExport, ProjectType
+from .models import (
+    PageTemplate, Project, ProjectComponent, ProjectExport, ProjectPage, ProjectType,
+)
 
 
 # --------------------------------------------------------------------------- #
@@ -29,6 +31,24 @@ def _validation_badge(validation: dict):
 class ProjectTypeAdmin(admin.ModelAdmin):
     list_display = ["name", "icon"]
     search_fields = ["name"]
+    filter_horizontal = ["default_page_templates"]
+
+
+@admin.register(PageTemplate)
+class PageTemplateAdmin(admin.ModelAdmin):
+    list_display = ["name", "template_type", "layout_type", "is_required"]
+    list_filter = ["template_type", "layout_type", "is_required"]
+    search_fields = ["name", "slug"]
+    prepopulated_fields = {"slug": ("name",)}
+    fieldsets = (
+        ("Informações básicas", {
+            "fields": ("name", "slug", "template_type", "layout_type", "is_required"),
+        }),
+        ("Estrutura", {
+            "fields": ("required_components", "sections", "integrations"),
+        }),
+        ("Template", {"fields": ("template_code",), "classes": ("collapse",)}),
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -90,6 +110,14 @@ class ProjectComponentAdmin(admin.ModelAdmin):
 # --------------------------------------------------------------------------- #
 # Projeto — com botões Gerar / Exportar
 # --------------------------------------------------------------------------- #
+class ProjectPageInline(admin.TabularInline):
+    model = ProjectPage
+    extra = 0
+    fields = ["route", "template"]
+    show_change_link = True
+    can_delete = False
+
+
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
     list_display = ["name", "project_type", "tech_stack", "status_badge", "actions_column", "created_at"]
@@ -97,7 +125,7 @@ class ProjectAdmin(admin.ModelAdmin):
     search_fields = ["name", "description"]
     prepopulated_fields = {"slug": ("name",)}
     readonly_fields = ["status", "export_path", "created_at", "updated_at", "actions_column"]
-    inlines = [ProjectComponentInline]
+    inlines = [ProjectComponentInline, ProjectPageInline]
     fieldsets = (
         ("Informações", {"fields": ("name", "slug", "description", "project_type")}),
         ("Configuração técnica", {"fields": ("design_system", "tech_stack", "pages")}),
@@ -128,16 +156,28 @@ class ProjectAdmin(admin.ModelAdmin):
         from agents.services.agent_manager import AgentManager
 
         result = AgentManager().generate_project(project)
-        if result["ok"]:
-            messages.success(
-                request,
-                f"{result['generated']} componente(s) gerado(s). "
-                f"Todos aderentes ao DS: {'sim' if result['all_valid'] else 'NÃO — verifique as violações'}.",
-            )
-            if not result["all_valid"]:
-                messages.warning(request, "Alguns componentes têm violações — abra cada um para ver os detalhes.")
-        else:
+        if not result["ok"]:
             messages.error(request, f"Falha ao gerar: {result['error']}")
+            return redirect(reverse("admin:projects_project_change", args=[object_id]))
+
+        messages.success(
+            request,
+            f"{result['generated']} componente(s) gerado(s). "
+            f"Todos aderentes ao DS: {'sim' if result['all_valid'] else 'NÃO — verifique as violações'}.",
+        )
+        if not result["all_valid"]:
+            messages.warning(request, "Alguns componentes têm violações — abra cada um para ver os detalhes.")
+
+        # Páginas: obrigatórias (login/profile/dashboard/...) + as do tipo de
+        # projeto (Home/About/... numa Landing Page, Blog List/Detail num Blog).
+        from projects.services.page_generator import PageGenerator
+
+        try:
+            pages = PageGenerator(project).generate_all_pages()
+            messages.success(request, f"{len(pages)} página(s) gerada(s).")
+        except Exception as exc:  # noqa: BLE001
+            messages.error(request, f"Componentes gerados, mas falhou ao gerar páginas: {exc}")
+
         return redirect(reverse("admin:projects_project_change", args=[object_id]))
 
     def export_view(self, request, object_id):
@@ -181,6 +221,29 @@ class ProjectAdmin(admin.ModelAdmin):
         return format_html(
             '<a class="button" style="background:#2563eb;color:#fff" href="{}">Gerar</a>&nbsp;{}',
             gen, exp_btn,
+        )
+
+
+@admin.register(ProjectPage)
+class ProjectPageAdmin(admin.ModelAdmin):
+    list_display = ["project", "route", "template", "created_at"]
+    list_filter = ["template__template_type", "project"]
+    search_fields = ["project__name", "route"]
+    readonly_fields = ["code_preview", "created_at", "updated_at"]
+    filter_horizontal = ["components_used"]
+    fieldsets = (
+        (None, {"fields": ("project", "template", "route")}),
+        ("Código gerado", {"fields": ("code_preview", "generated_code")}),
+        ("Customizações", {"classes": ("collapse",), "fields": ("custom_styles", "custom_logic")}),
+        ("Componentes usados", {"fields": ("components_used",)}),
+        ("Metadados", {"classes": ("collapse",), "fields": ("created_at", "updated_at")}),
+    )
+
+    @admin.display(description="Prévia do código")
+    def code_preview(self, obj: ProjectPage):
+        return format_html(
+            '<pre style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;'
+            'max-height:320px;overflow:auto">{}</pre>', obj.generated_code or "(vazio)"
         )
 
 
