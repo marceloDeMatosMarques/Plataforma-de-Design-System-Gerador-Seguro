@@ -1,0 +1,136 @@
+---
+tags: [user-guide, pdgs]
+---
+
+# 👤 Guia do Usuário
+
+Ver também: [[CONFIGURATION]] · [[TROUBLESHOOTING]]
+
+> [!info] Quem é "o usuário" aqui?
+> Não há usuário final de um produto público — este guia é para **quem opera o PDGS pelo Django Admin** (hoje, o próprio desenvolvedor). Se um dia houver múltiplos operadores, crie contas via **Admin → Usuários**.
+
+## 🚀 Como começar a usar
+
+1. Acesse `http://127.0.0.1:8000/admin` e faça login.
+2. Confira a **Configuração de IA** — decida se vai usar o modo mock (grátis, sem IA real) ou uma chave de verdade.
+3. Cadastre um **Design System** (cores, tipografia, espaçamentos).
+4. Crie um **Projeto**, escolhendo o Design System e um **Tipo de Projeto** (ex.: Landing Page).
+5. Clique **Gerar** → depois **Exportar**.
+
+## 📱 Interface e navegação
+
+O admin tem 4 seções principais (uma por app):
+
+| Seção no menu | Para quê |
+|---|---|
+| **Core** | Configuração de IA |
+| **Design system** | Design Systems e Componentes-base |
+| **Agents** | Agentes de IA e histórico de execuções (`AgentTask`) |
+| **Projects** | Tipos de projeto, Projetos, Componentes gerados, Histórico de exportação |
+
+## ✨ Como usar cada funcionalidade
+
+### 1. Configurar a IA
+
+Admin → **Configuração de IA**.
+
+> [!tip] Comece com o modo mock ligado
+> Assim você testa todo o fluxo (gerar, validar, exportar) sem gastar nenhuma chamada de API. Só desligue quando quiser componentes de verdade.
+
+Para usar de verdade: cole a chave do **Gemini** (grátis, prioritário) em "Google Gemini · Chave de API", desligue "Modo de teste", e salve.
+
+### 2. Cadastrar um Design System
+
+Admin → **Design Systems → Adicionar**. Preencha:
+- `name`, `version`
+- `color_palette` (JSON) — ex.: `{"primary": {"500": "#3b82f6"}, "neutral": {"600": "#525252"}}`
+- `typography` (JSON) — ex.: `{"families": {"sans": "Inter"}, "sizes": {"base": "1rem"}}`
+- `spacing` (JSON) — ex.: `{"sm": "0.5rem", "md": "1rem", "lg": "1.5rem"}`
+
+> [!example] Preview visual
+> Depois de salvar, a lista de Design Systems mostra um preview colorido da paleta (quadradinhos com a cor de cada família).
+
+### 2b. Importar/analisar um template existente
+
+Admin → **Design Systems** → botão **"Analisar Template"** (no topo direito da lista, ao lado de "Adicionar").
+
+> [!info] É isto que você procurava no botão "Pesquisar"
+> O botão **Pesquisar** do admin **não importa template** — ele só filtra registros já cadastrados pelo nome (é a busca padrão do Django). Para entrar com um template de verdade, use a tela **Analisar Template**.
+
+Na tela, você:
+1. Informa o **caminho de um arquivo `.html`** (ex.: `C:\...\index.html`) **ou** cola o HTML direto.
+2. Clica **Analisar** — o sistema mostra as fontes, a escala de espaçamentos e a lista de componentes encontrados.
+3. (Opcional) Clica **Criar Design System** — cria um Design System já com essas fontes/espaçamentos e um registro de componente para cada item identificado.
+
+> [!warning] Tailwind vs Bootstrap
+> A análise funciona **melhor com templates Tailwind**. Para templates **Bootstrap** (como os seus **Fervor** e **Palun**), ela identifica componentes e fontes, mas **as cores precisam ser preenchidas à mão** depois (a análise lê nomes de classe, não valores hex). Analise uma **página completa** (ex.: `index.html`) em vez de uma página de um só componente (`button.html`) para extrair mais coisa.
+
+> [!example] Seus 3 templates de exemplo
+> - **Fervor** (`Main Files/HTML/index.html`) → Bootstrap → importa componentes/fontes, preencha cores manualmente.
+> - **Palun** (`palun/index.html`) → Bootstrap → idem.
+> - **Dashforge** (`main-files/`) → Next.js + Tailwind → é código-fonte de projeto, não um `.html` único; a análise se aplica melhor a arquivos `.html`/JSX individuais.
+
+### 3. Criar um Projeto
+
+Admin → **Projects → Projetos → Adicionar**. Escolha o `project_type` (isso define quais componentes serão gerados automaticamente), o `design_system`, e a `tech_stack` (`nextjs`, `react`, `django` ou `flask` — hoje só `nextjs`/`react` têm exportador dedicado).
+
+### 4. Gerar os componentes
+
+Na tela do projeto (ou na listagem), clique **Gerar**. O sistema:
+- Cria um `ProjectComponent` para cada item de `required_components` do tipo escolhido.
+- Valida cada um contra o Design System.
+- Mostra uma mensagem: quantos foram gerados e se **todos são aderentes**.
+
+> [!warning] Se aparecer "violações"
+> Abra o componente na lista de **Componentes de Projeto** — a seção "Detalhe das violações" mostra exatamente qual token causou o problema (ex.: `text-blue-500` fora da paleta).
+
+### 5. Exportar
+
+Com o projeto em status **Pronto**, clique **Exportar**. A pasta final aparece em `exports/<slug-do-projeto>/`, pronta para `npm install && npm run dev`.
+
+## 📦 Os 4 módulos em "Projects" (como funcionam hoje)
+
+Na seção **Projects** do admin você vê 4 itens. Eles se encaixam assim:
+
+| Módulo | O que é | Você mexe? |
+|---|---|---|
+| **Tipos de projeto** (`ProjectType`) | O "molde": define quais componentes serão gerados (`required_components`) e quais páginas o projeto tem (`default_pages`). Ex.: *Landing Page* exige Button, Card, Hero, Features, Footer. Já vêm 2 cadastrados via fixtures. | Raramente — só para criar um novo tipo de molde |
+| **Projetos** (`Project`) | Um projeto seu de verdade. Junta **um Tipo** + **um Design System** + a stack (`nextjs`, etc.). Tem o status (`draft → ready → exported`). É aqui que ficam os botões **Gerar** e **Exportar**. | **Sim, o tempo todo** — é o centro de trabalho |
+| **Componentes de Projeto** (`ProjectComponent`) | Cada componente **gerado** para um projeto específico (com o código e o resultado da validação). São criados automaticamente quando você clica **Gerar**. | Só para inspecionar (ver código/violações) ou ajustar à mão |
+| **Histórico de exportação** (`ProjectExport`) | Um registro por vez que você **exporta** um projeto (data, caminho, sucesso). | Só leitura |
+
+> [!example] Onde seus templates entram
+> Os templates (Fervor/Palun/Dashforge) **não** viram `Project` diretamente. O caminho é: **template → (Analisar Template) → Design System → escolher um Tipo de Projeto → criar Project → Gerar → Exportar**. O template serve para nascer o *Design System*; o *ProjectType* diz *o que* gerar; o *Project* amarra os dois.
+
+## ❓ Sobre o botão "Pesquisar"
+
+Em várias listas do admin há uma caixa de busca com o botão **Pesquisar**. Ele **só filtra os registros já cadastrados** naquela lista, pelo nome (ex.: buscar um Projeto chamado "Landing"). Se a lista estiver vazia ou você não digitar nada, clicar em Pesquisar não faz nada visível — é o comportamento normal. **Ele não serve para importar templates** — para isso use [[#2b. Importar/analisar um template existente|Analisar Template]].
+
+## 💡 Dicas e truques
+
+- Rode `python manage.py generate_project <slug> --export` no terminal para fazer o mesmo que os botões, sem abrir o navegador.
+- O selo verde "✓ Aderente ao DS" e o vermelho "✗ N violação(ões)" aparecem tanto na lista de projetos (inline) quanto na tela de cada componente.
+
+## ❓ FAQs
+
+**Isso gasta dinheiro?**
+Não, enquanto o modo mock estiver ligado. Com Gemini configurado, ainda é grátis dentro do limite (~1500 req/dia).
+
+**Posso usar dois Design Systems no mesmo projeto?**
+Não — um `Project` referencia exatamente um `DesignSystem`.
+
+**Como troco a senha do admin?**
+Ver abaixo.
+
+### Trocar a senha do admin
+
+No topo direito do painel, clique **CHANGE PASSWORD** (ou acesse `/admin/password_change/` diretamente).
+
+## ⚠️ Limitações conhecidas
+
+- Só existe exportação real para Next.js/React; outras stacks caem num exportador genérico (só gera tokens + código bruto).
+- O validador não cobre espaçamentos numéricos "soltos" (`p-4`) — ver [[COMPONENTS#DSValidator]].
+
+## 🆘 Como obter suporte
+
+Projeto de uso interno — sem canal de suporte formal. Para depurar, comece por [[TROUBLESHOOTING]].

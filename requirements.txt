@@ -1,0 +1,18 @@
+# --- Core ---
+Django>=5.0,<5.2
+python-dotenv==1.0.1
+
+# --- Análise / conversão de templates (offline, sem IA) ---
+# Usa o parser "html.parser" (nativo do Python) — não depende de lxml (evita
+# exigir Microsoft C++ Build Tools no Windows). Se quiser mais performance no
+# futuro, pode instalar lxml==5.3.0+ (tem wheel pronta para Python 3.13).
+beautifulsoup4==4.12.3
+
+# --- Provedores de IA ---
+google-generativeai==0.8.3   # Gemini (prioritário, gratuito)
+anthropic>=0.40.0            # Claude (opcional, pago)
+# openai>=1.40.0             # (opcional) descomente para habilitar OpenAI
+
+# --- Produção (opcional) ---
+# psycopg2-binary==2.9.9     # PostgreSQL — descomente em produção
+# gunicorn==22.0.0

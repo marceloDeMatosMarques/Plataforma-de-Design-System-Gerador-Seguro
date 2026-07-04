@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+
+# Virtualenv
+venv/
+.venv/
+env/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/media/
+/staticfiles/
+
+# Ambiente / segredos
+.env
+
+# Exports gerados em runtime
+/exports/
+
+# Editores
+.vscode/
+.idea/
+
+# Obsidian — estado volátil de UI (config compartilhável fica versionada)
+docs/PDGS/.obsidian/workspace.json

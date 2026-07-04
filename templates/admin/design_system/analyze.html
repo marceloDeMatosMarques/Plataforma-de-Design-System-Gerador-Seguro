@@ -1,0 +1,86 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Início</a>
+    &rsaquo; <a href="{% url 'admin:design_system_designsystem_changelist' %}">Design Systems</a>
+    &rsaquo; Analisar Template
+  </div>
+{% endblock %}
+
+{% block content %}
+<div style="max-width:900px">
+
+  <div style="background:#e0f2fe;color:#075985;padding:12px 16px;border-radius:8px;margin-bottom:16px">
+    <b>O que esta tela faz:</b> você cola o HTML de um template (ou informa o caminho de um
+    arquivo <code>.html</code>) e o sistema extrai fontes, escala de espaçamentos e a lista de
+    componentes encontrados. Funciona melhor com templates <b>Tailwind</b>. Para templates
+    <b>Bootstrap</b> (ex.: Fervor, Palun) ele identifica os componentes e fontes, mas as
+    <b>cores precisam ser preenchidas à mão depois</b> (a análise lê nomes de classe, não valores hex).
+  </div>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <fieldset class="module aligned">
+      <h2>1. Fonte do template</h2>
+      <div class="form-row">
+        <label for="path">Caminho de um arquivo .html (opcional):</label>
+        <input type="text" name="path" id="path" value="{{ path_input }}" style="width:100%"
+               placeholder="C:\Users\...\index.html">
+      </div>
+      <div class="form-row">
+        <label for="html">…ou cole o HTML aqui:</label>
+        <textarea name="html" id="html" rows="10" style="width:100%;font-family:monospace">{{ html_input }}</textarea>
+      </div>
+    </fieldset>
+
+    <div class="submit-row">
+      <input type="submit" value="Analisar" class="default">
+    </div>
+
+    {% if analysis %}
+      <fieldset class="module aligned">
+        <h2>2. Resultado da análise</h2>
+
+        <p><b>Fontes encontradas:</b>
+          {% for f in analysis.typography.families %}<code>{{ f }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
+        </p>
+
+        <p><b>Escala de espaçamentos:</b>
+          {% for k, v in analysis.spacing.items %}<code>{{ k }}={{ v }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
+        </p>
+
+        <p><b>Cores (nomes de classe agrupados):</b>
+          {% for fam, classes in analysis.colors.items %}<code>{{ fam }}</code> {% empty %}<i>nenhuma (provável Bootstrap)</i>{% endfor %}
+        </p>
+
+        <p><b>Componentes identificados:</b></p>
+        <table>
+          <tr><th>Nome</th><th>Nível Atomic</th><th>Ocorrências</th></tr>
+          {% for c in analysis.components %}
+            <tr><td>{{ c.name }}</td><td>{{ c.level }}</td><td>{{ c.count }}</td></tr>
+          {% empty %}
+            <tr><td colspan="3"><i>Nenhum componente reconhecido.</i></td></tr>
+          {% endfor %}
+        </table>
+      </fieldset>
+
+      <fieldset class="module aligned">
+        <h2>3. Criar um Design System a partir disto</h2>
+        <div class="form-row">
+          <label for="ds_name">Nome do Design System:</label>
+          <input type="text" name="ds_name" id="ds_name" value="Design System importado" style="width:100%">
+        </div>
+        <p style="color:#666">Cria o Design System com as fontes/espaçamentos acima e um registro de
+          Componente para cada item identificado. As cores ficam vazias para você preencher (hex).</p>
+        <div class="submit-row">
+          <button type="submit" name="action" value="create" class="default"
+                  style="background:#166534;color:#fff">
+            Criar Design System
+          </button>
+        </div>
+      </fieldset>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

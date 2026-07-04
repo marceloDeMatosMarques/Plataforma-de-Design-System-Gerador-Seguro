@@ -1,0 +1,10 @@
+# Normaliza quebras de linha: LF no repositório, evita ruído CRLF no Windows.
+* text=auto eol=lf
+
+# Arquivos binários (não normalizar)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary

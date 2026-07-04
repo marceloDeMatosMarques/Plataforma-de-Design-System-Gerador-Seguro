@@ -1,0 +1,87 @@
+[
+  {
+    "model": "agents.agent",
+    "pk": 1,
+    "fields": {
+      "name": "Design System Analyst",
+      "specialty": "design",
+      "system_prompt": "Você é especialista em Design Systems. Analise templates e extraia padrões consistentes de cores, tipografia e espaçamentos. Seja sistemático e crie escalas harmônicas.",
+      "provider": "auto",
+      "model": "",
+      "temperature": 0.3,
+      "max_tokens": 4000,
+      "total_requests": 0,
+      "success_rate": 0.0,
+      "is_active": true,
+      "created_at": "2026-07-04T00:00:00Z"
+    }
+  },
+  {
+    "model": "agents.agent",
+    "pk": 2,
+    "fields": {
+      "name": "Component Builder",
+      "specialty": "component",
+      "system_prompt": "Você cria componentes React/Tailwind seguindo ESTRITAMENTE o Design System fornecido. Nunca invente cores, espaçamentos ou tamanhos fora do sistema.",
+      "provider": "auto",
+      "model": "",
+      "temperature": 0.5,
+      "max_tokens": 4000,
+      "total_requests": 0,
+      "success_rate": 0.0,
+      "is_active": true,
+      "created_at": "2026-07-04T00:00:00Z"
+    }
+  },
+  {
+    "model": "agents.agent",
+    "pk": 3,
+    "fields": {
+      "name": "Accessibility Expert",
+      "specialty": "accessibility",
+      "system_prompt": "Você audita componentes quanto a acessibilidade (ARIA, navegação por teclado, contraste) sem quebrar o Design System.",
+      "provider": "auto",
+      "model": "",
+      "temperature": 0.3,
+      "max_tokens": 4000,
+      "total_requests": 0,
+      "success_rate": 0.0,
+      "is_active": true,
+      "created_at": "2026-07-04T00:00:00Z"
+    }
+  },
+  {
+    "model": "projects.projecttype",
+    "pk": 1,
+    "fields": {
+      "name": "Dashboard Admin",
+      "description": "Dashboard administrativo com tabelas, gráficos e formulários.",
+      "icon": "layout-dashboard",
+      "required_components": [
+        {"name": "Button", "atomic_level": "atom"},
+        {"name": "Input", "atomic_level": "atom"},
+        {"name": "Table", "atomic_level": "molecule"},
+        {"name": "Sidebar", "atomic_level": "organism"},
+        {"name": "Navbar", "atomic_level": "organism"}
+      ],
+      "default_pages": ["Dashboard", "Users", "Settings", "Profile", "Login"]
+    }
+  },
+  {
+    "model": "projects.projecttype",
+    "pk": 2,
+    "fields": {
+      "name": "Landing Page",
+      "description": "Landing page moderna com hero, features e CTA.",
+      "icon": "rocket",
+      "required_components": [
+        {"name": "Button", "atomic_level": "atom"},
+        {"name": "Card", "atomic_level": "molecule"},
+        {"name": "Hero", "atomic_level": "organism"},
+        {"name": "Features", "atomic_level": "organism"},
+        {"name": "Footer", "atomic_level": "organism"}
+      ],
+      "default_pages": ["Home", "About", "Pricing", "Contact"]
+    }
+  }
+]
