@@ -11,8 +11,8 @@ tags: [hub, pdgs]
 **Última atualização:** 2026-07-04
 **Local do código:** `C:\Users\Marcelo\Documents\m3br-Seguro-Design-System`
 
-> [!warning] Pendência crítica
-> O repositório git deste projeto **não existe** de forma isolada — o `git status` aponta a raiz para `C:\Users\Marcelo` (a pasta inteira do usuário). Veja [[TROUBLESHOOTING#⚠️ Git raiz errada (crítico)]] antes de fazer qualquer commit.
+> [!success] Versionamento ativo
+> O projeto tem um repositório git próprio (branch `main`), criado nesta pasta com commit inicial. Detalhes e uma ressalva sobre o `.git` da home em [[TROUBLESHOOTING#✅ Git raiz errada (RESOLVIDO)]].
 
 ---
 

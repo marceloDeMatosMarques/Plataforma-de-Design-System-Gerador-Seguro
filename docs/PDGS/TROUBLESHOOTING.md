@@ -6,22 +6,26 @@ tags: [troubleshooting, pdgs]
 
 Ver também: [[DEVELOPER-GUIDE]] · [[TESTING]]
 
-## ⚠️ Git raiz errada (crítico)
+## ✅ Git raiz errada (RESOLVIDO)
 
-**Sintomas:** `git status` dentro da pasta do projeto lista arquivos de todo o `C:\Users\Marcelo` (ex.: `.android/`, `.antigravity/`, `Ambiente de Impressão/`) e diz "No commits yet" mesmo com código já escrito.
+> [!success] Resolvido
+> Criado um repositório git próprio dentro da pasta do projeto (`git init -b main`), com commit inicial. `git rev-parse --show-toplevel` agora aponta para a pasta do projeto, não mais para a home.
 
-**Causa:** existe um repositório git inicializado na pasta **home do usuário** (`C:\Users\Marcelo`), não na pasta do projeto. Como não há um `.git` próprio em `m3br-Seguro-Design-System`, o Git "sobe" até achar o repositório do usuário.
+**Sintoma que existia:** `git status` dentro da pasta do projeto listava arquivos de todo o `C:\Users\Marcelo` (ex.: `.android/`, `Ambiente de Impressão/`) e dizia "No commits yet".
 
-**Solução:**
+**Causa:** havia um `.git` na pasta **home** (`C:\Users\Marcelo`) e nenhum `.git` na pasta do projeto — o Git "subia" até achar o repositório da home.
+
+**Como foi resolvido:**
 ```powershell
 cd C:\Users\Marcelo\Documents\m3br-Seguro-Design-System
-git init
-git add manage.py requirements.txt .env.example .gitignore config core design_system agents projects fixtures docs "prompt mestre.md"
+git init -b main
+# .gitignore já protege .env, venv/, db.sqlite3, exports/
+git add -A
 git commit -m "Estrutura inicial do PDGS"
 ```
 
-> [!danger] Não rode `git add -A` nem `git commit` na pasta home
-> Isso incluiria arquivos pessoais/sistema (`.ssh`, `.aws`, credenciais, etc.) sem querer. Sempre confira `git rev-parse --show-toplevel` antes de commitar.
+> [!danger] O `.git` da home ainda existe — cuidado
+> Continua havendo um repositório git em `C:\Users\Marcelo` (não foi mexido, para não afetar outros usos seus). **Nunca rode `git add -A`/`git commit` a partir da pasta home** — isso poderia commitar arquivos pessoais/segredos (`.ssh`, `.aws`, `.env`). Antes de qualquer commit, confirme onde você está com `git rev-parse --show-toplevel`. Se aquele repositório da home não tem propósito, considere removê-lo com `Remove-Item -Recurse -Force C:\Users\Marcelo\.git` (só se tiver certeza de que não usa).
 
 ## ❌ Problema: `loaddata` falha com `NOT NULL constraint failed: ...created_at`
 

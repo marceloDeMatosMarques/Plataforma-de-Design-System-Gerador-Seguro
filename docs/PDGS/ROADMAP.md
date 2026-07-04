@@ -11,7 +11,7 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 
 ## 🔴 Prioridade alta (destrava risco real)
 
-- [ ] **Corrigir a raiz do repositório git** — hoje aponta para a pasta do usuário inteira. Ver [[TROUBLESHOOTING#⚠️ Git raiz errada (crítico)]]. Bloqueia qualquer versionamento seguro.
+- [x] ~~**Corrigir a raiz do repositório git**~~ — ✅ FEITO. `git init -b main` + commit inicial na pasta do projeto. Ver [[TROUBLESHOOTING#✅ Git raiz errada (RESOLVIDO)]]. (Nota: o `.git` da home ainda existe — não mexer sem certeza.)
 - [ ] **Apertar o `DSValidator` para espaçamentos nomeados** — hoje `p-4` (Tailwind padrão) passa mesmo quando o Design System só define tokens nomeados (`p-md`). Ver [[COMPONENTS#DSValidator]].
 
 ## 🟡 Prioridade média
