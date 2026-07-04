@@ -67,9 +67,13 @@ Ver também: [[ARCHITECTURE]] · [[API]]
 
 | | |
 |---|---|
-| **Entrada** | `html_content: str` |
-| **Saída** | `generate_design_system() -> dict` com `colors`, `spacing`, `typography`, `components` |
+| **Entrada** | `html_content: str`, opcional `base_path: str` (pasta do arquivo — lê os CSS ligados) |
+| **Saída** | `generate_design_system() -> dict` com `colors`, `palette`, `found_colors`, `spacing`, `typography`, `components` |
 | **Dependências** | BeautifulSoup + regex |
+
+**Extração de `spacing`** — tenta duas fontes, na ordem:
+1. Classes utilitárias no HTML (`p-3`, `mt-4`, estilo Tailwind/Bootstrap-utility).
+2. Se não achar nada (templates com classes semânticas próprias, como `hs_header_wrapper`), extrai os valores de `padding`/`margin` mais frequentes dos **CSS ligados** e monta uma escala nomeada (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`).
 
 ```python
 from design_system.services.analyzer import TemplateAnalyzer

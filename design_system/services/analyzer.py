@@ -28,6 +28,15 @@ _SPACING_RE = re.compile(r"^(p|m|gap|space)([trblxy])?-(\d+(?:\.\d+)?|px|auto)$"
 _TEXT_SIZE_RE = re.compile(r"^text-(xs|sm|base|lg|xl|[2-9]xl)$")
 _FONT_FAMILY_RE = re.compile(r"font-family:\s*([^;}]+)", re.IGNORECASE)
 _HEX_RE = re.compile(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
+# Declarações de padding/margin no CSS (para templates que não usam classes
+# utilitárias, ex.: Bootstrap com classes semânticas próprias como
+# "hs_header_add_wrapper" em vez de "p-3"/"mt-4").
+_SPACING_PROP_RE = re.compile(
+    r"\b(?:margin|padding)(?:-(?:top|bottom|left|right))?\s*:\s*([^;{}]+);",
+    re.IGNORECASE,
+)
+_LENGTH_RE = re.compile(r"(\d+(?:\.\d+)?)(px|rem|em)\b")
+_SCALE_NAMES = ("xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl")
 
 # CSS de bibliotecas — ignorados na extração de fontes/cores da marca.
 _VENDOR_CSS = (
@@ -124,16 +133,49 @@ class TemplateAnalyzer:
         return {"palette": palette, "found": found}
 
     def analyze_spacing(self) -> dict:
+        """Escala de espaçamentos.
+
+        Primeiro tenta achar classes utilitárias no HTML (`p-4`, `mt-3`, estilo
+        Tailwind/Bootstrap-utility). Se não encontrar nada — comum em templates
+        Bootstrap com classes semânticas próprias (`hs_header_wrapper`, etc.) —
+        cai para extrair os valores de `padding`/`margin` mais usados no CSS.
+        """
+        scale = self._spacing_from_classes()
+        if scale:
+            return scale
+        return self._spacing_from_css()
+
+    def _spacing_from_classes(self) -> dict:
         counts: Counter[str] = Counter()
         for cls in self.classes:
             m = _SPACING_RE.match(cls)
             if m and m.group(3).replace(".", "").isdigit():
                 counts[m.group(3)] += 1
-        scale: dict[str, str] = {}
-        for value, _ in counts.most_common(10):
-            num = float(value)
-            scale[f"spacing-{value}"] = f"{num * 0.25:g}rem"
-        return scale
+        if not counts:
+            return {}
+        rems = sorted({round(float(v) * 0.25, 3) for v, _ in counts.most_common(len(_SCALE_NAMES))})
+        return self._name_scale(rems)
+
+    def _spacing_from_css(self) -> dict:
+        if not self._css_text:
+            return {}
+        counts: Counter[float] = Counter()
+        for m in _SPACING_PROP_RE.finditer(self._css_text):
+            for num, unit in _LENGTH_RE.findall(m.group(1)):
+                value = float(num)
+                if value == 0:
+                    continue
+                rem = value / 16 if unit == "px" else value  # em tratado como ~rem
+                counts[round(rem, 3)] += 1
+        if not counts:
+            return {}
+        rems = sorted(v for v, _ in counts.most_common(len(_SCALE_NAMES)))
+        return self._name_scale(rems)
+
+    @staticmethod
+    def _name_scale(rems: list[float]) -> dict:
+        """Nomeia valores rem (ascendentes) com tokens de escala xs..4xl."""
+        return {name: f"{rem:g}rem" for name, rem in zip(_SCALE_NAMES, rems)}
 
     def analyze_typography(self) -> dict:
         """Fontes de <style> inline + dos CSS ligados (filtra fontes de ícone)."""
