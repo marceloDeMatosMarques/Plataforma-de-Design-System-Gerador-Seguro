@@ -4,7 +4,7 @@ from django.urls import path, reverse
 from django.utils.html import format_html
 
 from .models import Component, DesignSystem
-from .services.analyzer import TemplateAnalyzer
+from .services.analyzer import MultiPageAnalyzer, TemplateAnalyzer, discover_pages
 
 
 @admin.register(DesignSystem)
@@ -58,35 +58,44 @@ class DesignSystemAdmin(admin.ModelAdmin):
             # GET pode trazer ?path= (vindo do navegador de arquivos) para pré-preencher.
             "html_input": "",
             "path_input": request.GET.get("path", "").strip(),
+            "aggregate": True,  # marcado por padrão na 1a visita
             "analysis": None,
         }
 
         if request.method == "POST":
             html = request.POST.get("html", "")
             path_input = request.POST.get("path", "").strip()
+            aggregate = bool(request.POST.get("aggregate"))
             context["path_input"] = path_input
-            base_path = None
+            context["aggregate"] = aggregate
+            context["html_input"] = "" if path_input else html
 
-            # Se há um caminho de arquivo, SEMPRE relemos do disco (garante que o
-            # base_path para achar os CSS ligados seja setado mesmo quando o
-            # formulário é reenviado — ex.: ao clicar "Criar Design System" depois
-            # de já ter analisado — e evita reprocessar um HTML desatualizado).
-            if path_input:
-                base_path = os.path.dirname(path_input)
+            analysis = None
+            pages_analyzed: list[str] = []
+
+            if path_input and aggregate:
+                # Agrega sinal de várias páginas do mesmo site (mesma pasta +
+                # subpastas com index próprio) — uma página só às vezes não
+                # mostra todos os componentes/cores que o site usa.
+                pages_analyzed = discover_pages(path_input)
+                analysis = MultiPageAnalyzer(pages_analyzed).generate_design_system()
+            elif path_input:
                 try:
                     with open(path_input, "r", encoding="utf-8", errors="ignore") as f:
                         html = f.read()
+                    pages_analyzed = [path_input]
+                    analysis = TemplateAnalyzer(
+                        html, base_path=os.path.dirname(path_input)
+                    ).generate_design_system()
                 except OSError as exc:
                     messages.error(request, f"Não consegui abrir o arquivo: {exc}")
-                    html = ""
-                # Não ecoa o HTML inteiro de volta no textarea (pode ter dezenas de
-                # KB) — o campo de colar HTML fica reservado para quem não usa caminho.
-                context["html_input"] = ""
+            elif html.strip():
+                analysis = TemplateAnalyzer(html).generate_design_system()
             else:
-                context["html_input"] = html
+                messages.warning(request, "Cole um HTML ou informe um caminho de arquivo válido.")
 
-            if html.strip():
-                analysis = TemplateAnalyzer(html, base_path=base_path).generate_design_system()
+            if analysis is not None:
+                analysis.setdefault("pages_analyzed", pages_analyzed)
                 context["analysis"] = analysis
 
                 if request.POST.get("action") == "create":
@@ -99,9 +108,8 @@ class DesignSystemAdmin(admin.ModelAdmin):
                             "sizes": {},
                         },
                         spacing=analysis["spacing"],
-                        # Paleta extraída do CSS (pode ajustar depois).
                         color_palette=analysis["palette"],
-                        market_references=[path_input] if path_input else [],
+                        market_references=pages_analyzed,
                     )
                     for comp in analysis["components"]:
                         Component.objects.get_or_create(
@@ -109,15 +117,17 @@ class DesignSystemAdmin(admin.ModelAdmin):
                             defaults={"atomic_level": comp.get("level", "atom")},
                         )
                     n_cores = len(analysis["palette"])
+                    extra = (
+                        f" (agregado de {len(pages_analyzed)} página(s))"
+                        if len(pages_analyzed) > 1 else ""
+                    )
                     messages.success(
                         request,
                         f"Design System '{ds.name}' criado com {len(analysis['components'])} "
-                        f"componente(s) e {n_cores} cor(es) extraída(s) do CSS. "
+                        f"componente(s) e {n_cores} cor(es) extraída(s){extra}. "
                         "Confira a paleta e ajuste os tons se quiser.",
                     )
                     return redirect(reverse("admin:design_system_designsystem_change", args=[ds.pk]))
-            else:
-                messages.warning(request, "Cole um HTML ou informe um caminho de arquivo válido.")
 
         return render(request, "admin/design_system/analyze.html", context)
 

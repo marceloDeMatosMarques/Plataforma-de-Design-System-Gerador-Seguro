@@ -19,7 +19,7 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 
 ## 🟡 Prioridade média
 
-- [ ] **Analisar múltiplas páginas de uma vez (agregação)** — hoje "Analisar Template" só olha 1 arquivo por vez. Sites baixados por ferramentas tipo `vibe-Downloader-designer` (crawl completo, uma pasta por rota) se beneficiariam de agregar sinal de várias páginas (mais variações de botão/card/input aparecem). Ideia inspirada num projeto separado do usuário; não implementada ainda.
+- [x] ~~**Analisar múltiplas páginas de uma vez (agregação)**~~ — ✅ FEITO. `discover_pages()` + `MultiPageAnalyzer` (ver [[COMPONENTS#MultiPageAnalyzer + discover_pages]]). Checkbox "Analisar várias páginas" na tela, marcado por padrão. Testado: Jyotish (52→204 ocorrências de Button, 3→6 fontes) e Portal Astral (achou `Card` que não aparecia sozinho na home).
 - [ ] **Importar componentes já separados** (ex.: pastas `components/atoms|molecules|organisms/*.html` que ferramentas de extração externas já geram) — hoje o PDGS não sabe ler isso, só analisa o HTML da página inteira com heurística própria.
 
 - [ ] **Testes automatizados** (`pytest-django`) — usar os casos já documentados em [[TESTING]] como roteiro inicial.

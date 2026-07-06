@@ -112,6 +112,24 @@ resultado = TemplateAnalyzer(html).generate_design_system()
 > [!warning] Limitação conhecida
 > Detecção de componentes é heurística (regex sobre `class=`) — funciona bem para Bootstrap/Tailwind convencionais, mas não entende markup semântico atípico.
 
+### MultiPageAnalyzer + discover_pages
+`design_system/services/analyzer.py` · **offline, sem IA**
+
+Agrega o sinal de **várias páginas do mesmo site** antes de decidir a paleta/tipografia/espaçamento/componentes finais — uma página só às vezes não mostra tudo que o site usa (um input só aparece em `/contato`, um card só em `/mapas`).
+
+- `discover_pages(anchor_path, max_pages=6)` — a partir de 1 arquivo `.html`, descobre: (1) outras páginas `.html`/`.htm` na mesma pasta (templates com 1 arquivo por página, ex.: Jyotish); (2) subpastas com seu próprio `index.html` (sites baixados por rota, ex.: Astralmapa `/mapas/index.html`). Sem supor nomes de pasta — só verifica se existe `index.html` dentro. O arquivo âncora sempre entra primeiro ("home").
+- `MultiPageAnalyzer(page_paths).generate_design_system()` — mesma saída de `TemplateAnalyzer`, mais a chave `pages_analyzed` (lista dos arquivos combinados). Internamente soma as **contagens brutas** de cada página (`_color_class_counts`, `_css_hex_counts`, `_spacing_class_counts`, `_spacing_css_counts`, `_font_counts`, `_component_counts`) antes de resolver a paleta/espaçamento final — por isso `TemplateAnalyzer` foi refatorado para separar "contar" de "resolver" (`_resolve_class_palette`, `_resolve_css_palette`, `_resolve_class_spacing`, `_resolve_css_spacing`, todos `@classmethod`/`@staticmethod` reaproveitáveis).
+
+```python
+from design_system.services.analyzer import discover_pages, MultiPageAnalyzer
+
+pages = discover_pages(r"C:\...\index.html")  # ate 6 paginas
+resultado = MultiPageAnalyzer(pages).generate_design_system()
+# {'palette': {...}, 'pages_analyzed': [...], ...}
+```
+
+Testado no Jyotish: Button passou de 52 (1 página) para 204 ocorrências (6 páginas); fontes de 3 para 6 nomes. Testado no Portal Astral: detectou `Card` (não aparecia na home sozinha). Na tela **Analisar Template**, o checkbox **"Analisar várias páginas"** vem marcado por padrão e usa isso automaticamente.
+
 ### BootstrapToTailwindConverter
 `design_system/services/converter.py` · **offline, sem IA**
 

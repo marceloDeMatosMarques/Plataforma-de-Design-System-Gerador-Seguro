@@ -15,6 +15,9 @@
     e o sistema extrai fontes, espaçamentos, cores e a lista de componentes. Quando você informa o
     <b>caminho de um arquivo</b>, ele também lê os <b>arquivos CSS ligados</b> — é assim que
     conseguimos a paleta de cores real de templates <b>Bootstrap</b> (como Jyotish, Fervor, Palun).
+    Com "Analisar várias páginas" marcado, ele também olha outras páginas da mesma pasta (ou
+    subpastas com seu próprio <code>index.html</code>) para não perder componentes/cores que só
+    aparecem em páginas internas.
   </div>
 
   <form method="post">
@@ -31,6 +34,15 @@
           um navegador de arquivos da sua máquina.</p>
       </div>
       <div class="form-row">
+        <label for="aggregate" style="display:inline">
+          <input type="checkbox" name="aggregate" id="aggregate" {% if aggregate %}checked{% endif %}>
+          Analisar várias páginas (recomendado)
+        </label>
+        <p class="help">Além do arquivo informado, procura outras páginas .html na mesma pasta e em
+          subpastas com seu próprio index.html — e agrega o sinal de todas antes de decidir a
+          paleta/fontes/componentes finais. Só funciona junto com "caminho de um arquivo" (não com HTML colado).</p>
+      </div>
+      <div class="form-row">
         <label for="html">…ou cole o HTML aqui (sem CSS — extração limitada):</label>
         <textarea name="html" id="html" rows="8" style="width:100%;font-family:monospace">{{ html_input }}</textarea>
       </div>
@@ -43,6 +55,17 @@
     {% if analysis %}
       <fieldset class="module aligned">
         <h2>2. Resultado da análise</h2>
+
+        {% if analysis.pages_analyzed|length > 1 %}
+          <div style="background:#f0fdf4;color:#166534;padding:10px 14px;border-radius:8px;margin-bottom:10px">
+            <b>{{ analysis.pages_analyzed|length }} página(s) agregada(s):</b>
+            <ul style="margin:6px 0 0;padding-left:18px">
+              {% for p in analysis.pages_analyzed %}
+                <li><code style="font-size:11px">{{ p }}</code></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
 
         <p><b>Fontes encontradas:</b>
           {% for f in analysis.typography.families %}<code>{{ f }}</code> {% empty %}<i>nenhuma</i>{% endfor %}
