@@ -19,6 +19,9 @@ Ver também: [[CHANGELOG]] · [[PROJECT-OVERVIEW#O-que-NÃO-existe-ainda]]
 
 ## 🟡 Prioridade média
 
+- [ ] **Analisar múltiplas páginas de uma vez (agregação)** — hoje "Analisar Template" só olha 1 arquivo por vez. Sites baixados por ferramentas tipo `vibe-Downloader-designer` (crawl completo, uma pasta por rota) se beneficiariam de agregar sinal de várias páginas (mais variações de botão/card/input aparecem). Ideia inspirada num projeto separado do usuário; não implementada ainda.
+- [ ] **Importar componentes já separados** (ex.: pastas `components/atoms|molecules|organisms/*.html` que ferramentas de extração externas já geram) — hoje o PDGS não sabe ler isso, só analisa o HTML da página inteira com heurística própria.
+
 - [ ] **Testes automatizados** (`pytest-django`) — usar os casos já documentados em [[TESTING]] como roteiro inicial.
 - [x] ~~**Tela de "Analisar Template"** no admin~~ — ✅ FEITO. Admin → Design Systems → botão "Analisar Template". Aponta um arquivo (com **navegador de arquivos** embutido) ou cola HTML; extrai fontes/espaçamentos/componentes e cria o `DesignSystem`. Ver [[USER-GUIDE#2b. Importar/analisar um template existente]].
 - [x] ~~**Extrair cores hex de templates Bootstrap**~~ — ✅ FEITO. Ao informar o caminho do arquivo, o analisador lê os **CSS ligados** (ignora CSS de biblioteca), extrai fontes reais (filtra fontes de ícone) e monta uma paleta primary/secondary/neutral por frequência de uso. Testado no Jyotish (roxo #75429c, laranja #ee8722, Roboto).

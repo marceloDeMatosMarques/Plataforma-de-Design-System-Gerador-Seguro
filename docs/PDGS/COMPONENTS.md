@@ -95,6 +95,13 @@ Ver também: [[ARCHITECTURE]] · [[API]]
 1. Classes utilitárias no HTML (`p-3`, `mt-4`, estilo Tailwind/Bootstrap-utility).
 2. Se não achar nada (templates com classes semânticas próprias, como `hs_header_wrapper`), extrai os valores de `padding`/`margin` mais frequentes dos **CSS ligados** e monta uma escala nomeada (`xs`, `sm`, `md`, `lg`, `xl`, `2xl`, `3xl`, `4xl`).
 
+**Extração de `palette` (cores)** — também tenta duas fontes, na ordem:
+1. **Classes Tailwind reais usadas no HTML** (ex.: `bg-indigo-500`), resolvidas para hex via a paleta padrão oficial do Tailwind v3 (`_TAILWIND_PALETTE`, embutida no código). Rankeia por frequência de uso real na página; separa famílias neutras (`slate/gray/zinc/neutral/stone`) das demais para não confundir "cinza de fundo" com "cor de marca".
+2. Se não achar nenhuma classe reconhecida (Bootstrap, classes semânticas), cai para o fallback anterior: hex mais frequente no CSS ligado.
+
+> [!warning] "Primary" é frequência, não intenção de design
+> A cor escolhida como `primary` é a família **mais usada em classes utilitárias** na página analisada — não há como o sistema saber qual é "a" cor da marca sem entender a intenção visual. Em sites com muitos destaques/badges de cores variadas, a cor mais frequente pode não ser a que humanamente pareceria "principal". Ajuste manualmente o `color_palette` do Design System criado se o resultado não bater com o que você esperava — é só editar 2-3 campos JSON.
+
 ```python
 from design_system.services.analyzer import TemplateAnalyzer
 

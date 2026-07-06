@@ -11,6 +11,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/). Este projeto
 ## [Unreleased]
 
 ### Added
+- **Extração de cores por classe Tailwind real** (`TemplateAnalyzer._palette_from_classes`): antes de minerar hex do CSS compilado, tenta resolver classes utilitárias reais usadas no HTML (ex.: `bg-indigo-500`) via a paleta padrão oficial do Tailwind v3 embutida no código (`_TAILWIND_PALETTE`). Rankeia por frequência real de uso, separando famílias neutras de "cor de marca". Cai no fallback anterior (mineração de hex do CSS) só quando não há classes reconhecidas — mantém compatibilidade com Bootstrap/templates semânticos (testado: Jyotish continua `#75429c`/`#ee8722` sem mudança). Descoberto ao testar contra uma extração real do `vibe-Downloader-designer` (site próprio do usuário, Portal Astral).
+- Filtro de fontes genéricas ampliado: `ui-sans-serif`, `ui-serif`, `ui-monospace`, `ui-rounded` (fallbacks que o próprio Tailwind injeta em toda declaração de fonte) não vazam mais para a lista de "fontes encontradas".
 - **Sistema de templates de páginas reutilizáveis** (feature completa, a pedido do usuário):
   - Novos models `PageTemplate` (template reutilizável entre projetos: nome, tipo admin/public/auth, layout single/list/detail, componentes exigidos, seções, integrações) e `ProjectPage` (página gerada para um projeto específico, `related_name="generated_pages"` para não colidir com o `Project.pages` já existente).
   - `ProjectType.default_page_templates` (M2M) — associa templates públicos a cada tipo de projeto.
